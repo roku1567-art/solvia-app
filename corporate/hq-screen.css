@@ -90,3 +90,17 @@ body[data-page=home] #jst-clock{position:static;min-height:27px;padding:0;border
 /* 一人作業：開始から決めた時間たっても終了が押されていない点検（あるときだけ） */
 .hq-live .hq-solo{position:absolute;z-index:3;left:2%;top:14%;padding:0;border:0;background:none!important;min-height:44px;display:flex;align-items:center}
 .hq-live .hq-solo .scene-tag{position:static;border-color:#ffd23c!important}.hq-live .hq-solo .scene-tag b{display:inline-block;min-width:1.4em;padding:0 4px;border-radius:9px;background:#ffd23c;color:#1b1206;text-align:center}
+/* 情報の確かさ（確定・予定・未確定・空欄） */
+.hq-live .hq-cert{position:absolute;z-index:3;right:1%;top:1%;padding:0;border:0;background:none!important;min-height:44px;display:flex;align-items:center}
+.hq-live .hq-cert .scene-tag{position:static}
+.hq-live .hq-cert.has-n .scene-tag b{display:inline-block;min-width:1.4em;padding:0 4px;border-radius:9px;background:#ffd23c;color:#1b1206;text-align:center}
+.cert-field{display:flex;flex-direction:column;gap:4px;min-width:0}.cert-field.full{grid-column:1/-1}
+.cert-row{display:grid;grid-template-columns:7.5em 1fr;gap:6px}.cert-row select,.cert-row input{min-height:36px;font-size:14px;width:100%;min-width:0}
+.cert-field[data-cert-state="確定"] .cert-row select{border-color:#4fbf7f}.cert-field[data-cert-state="予定"] .cert-row select{border-color:#5d9be0}.cert-field[data-cert-state="未確定"] .cert-row select{border-color:#ffd23c}
+.cert-counts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cert-counts button{margin-left:auto}
+.cert-chip{display:inline-block;padding:1px 8px;border-radius:9px;font-size:13px;font-weight:700;white-space:nowrap}
+.c-確定{background:#1f6b45;color:#dfffe9}.c-予定{background:#1f4f86;color:#e3efff}.c-未確定{background:#ffd23c;color:#1b1206}.c-空欄{background:#4a5c66;color:#e6eef2}
+.cert-bar{display:flex;height:10px;margin-top:8px;border:1px solid #567c8b;background:#0c2232}.cert-bar span{display:block;height:100%}
+.cb-確定{background:#3fae6e}.cb-予定{background:#4f8fd6}.cb-未確定{background:#ffd23c}.cb-空欄{background:#4a5c66}
+.cert-rec{border-top:1px solid #335264;padding:8px 0}.cert-rec summary{cursor:pointer;min-height:36px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cert-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 12px;margin:8px 0}.cert-list div{display:flex;flex-direction:column}.cert-list dt{font-size:12px;color:#aac2cf}.cert-list dd{margin:0;word-break:break-all}
