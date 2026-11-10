@@ -104,3 +104,8 @@ body[data-page=home] #jst-clock{position:static;min-height:27px;padding:0;border
 .cb-確定{background:#3fae6e}.cb-予定{background:#4f8fd6}.cb-未確定{background:#ffd23c}.cb-空欄{background:#4a5c66}
 .cert-rec{border-top:1px solid #335264;padding:8px 0}.cert-rec summary{cursor:pointer;min-height:36px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .cert-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 12px;margin:8px 0}.cert-list div{display:flex;flex-direction:column}.cert-list dt{font-size:12px;color:#aac2cf}.cert-list dd{margin:0;word-break:break-all}
+/* 立上げ準備：必須とやった方が良い */
+.need-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.need-btn{display:flex;align-items:baseline;gap:6px}.need-btn b{font-size:18px}.need-btn small{font-size:11px;color:#aac2cf}
+.need-btn.n-立ち上げに必須{border-color:#ff9a6b}.need-btn.n-業務で必須{border-color:#d7a6ff}.need-btn.n-やった方が良い{border-color:#7fc8ff}.need-btn.active-choice{background:#204c5e}
+.need-tag{display:inline-block;padding:0 6px;border-radius:8px;font-size:12px;font-weight:700;margin-right:4px}.n-立ち上げに必須.need-tag{background:#b8461d;color:#fff}.n-業務で必須.need-tag{background:#6b3f99;color:#fff}.n-やった方が良い.need-tag{background:#1f5f8f;color:#fff}.n-未分類.need-tag{background:#4a5c66;color:#fff}
+.need-track span{background:#ff9a6b}

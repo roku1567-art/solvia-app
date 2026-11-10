@@ -3,6 +3,7 @@
 // 書類・保安規程・届け出・設定は d.launch に持つ。保安規程の版は品質管理の「規程・文書」（台帳の文書）につなぐ。
 import {eventsFor} from './integration-model.js';
 import {catalogItems,EQUIPMENT_KINDS} from './inspection-catalog.js';
+import {needGuess} from './prep-need.js';
 const day=(date=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
 
 export const SEED_TASKS=[
@@ -26,7 +27,7 @@ export const launchOf=d=>{const l={...emptyLaunch(),...(d?.launch||{})};l.settin
 
 // 初めて開いたときに一度だけ：初期の準備項目（同じ名前は足さない）と、書類の種類を入れる
 export function seedLaunch(d,{record,uid}){d.launch={...emptyLaunch(),...(d.launch||{})};const l=d.launch;if(l.seeded)return 0;let n=0,no=Math.max(0,...(d.tasks||[]).map(t=>Number(t.no)||0));
-  for(const [category,name] of SEED_TASKS)if(!(d.tasks||[]).some(t=>t.name===name)){d.tasks.push(record('tasks',{no:++no,category,name,status:'未着手',authority:'指示書（立ち上げ）'}));n++;}
+  for(const [category,name] of SEED_TASKS)if(!(d.tasks||[]).some(t=>t.name===name)){d.tasks.push(record('tasks',{no:++no,category,name,status:'未着手',need:needGuess(name),authority:'指示書（立ち上げ）'}));n++;}
   if(!l.docTypes.length)l.docTypes=[...COMMON_DOCS.map(name=>({id:uid(),name,scope:'common'})),...SITE_DOCS.map(name=>({id:uid(),name,scope:'site'}))];
   l.seeded=true;return n;}
 
