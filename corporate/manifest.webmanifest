@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "SOLVIA 保安法人 立上げ・運営",
+  "short_name": "SOLVIA",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#132d35",
+  "theme_color": "#132d35",
+  "icons": [
+    {"src": "icons/solvia-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/solvia-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
