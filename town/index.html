@@ -127,6 +127,10 @@ h2{font:900 24px/1.2 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 .inside .ih h2{font:800 19px/1.3 inherit;margin:0;color:#eef3f6}
 .inside .ih p{margin:2px 0 0;font-size:13px;color:#a9bccb}
 .inside .ix{flex:none;width:50px;height:50px;border:3px solid #7ce1b3;border-radius:10px;background:transparent;color:#fff;font-size:26px;cursor:pointer}
+.inside .insel{display:flex;margin:12px 14px 0;border:2px solid #fff;border-radius:10px;overflow:hidden}
+.inside .insel button{flex:1;min-width:0;font:700 14px/1.2 inherit;color:#d9e6ec;background:#0b2a36;border:0;border-right:1px solid #2c5a55;min-height:42px;cursor:pointer;padding:4px}
+.inside .insel button:last-child{border-right:0}
+.inside .insel button[aria-selected=true]{background:#0c4b40;color:#fff;box-shadow:inset 0 -3px 0 #7ce1b3}
 .inside .imap{position:relative;margin:12px 14px 0;border:2px solid #fff;border-radius:8px;overflow:hidden;line-height:0}
 .inside .imap img{width:100%;height:auto;display:block;image-rendering:pixelated}
 .inside .ipin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid #10223a;background:#fff;color:#10223a;font:800 15px/1 system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 0 rgb(0 0 0/.35);padding:0}
@@ -321,6 +325,7 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 /* inside view: one screen */
 .inside .ib{height:100%;display:flex;flex-direction:column;overflow:hidden}
 .inside .ih{flex:none;padding:8px 12px}
+.inside .insel{flex:none;margin:8px 10px 0}.inside .insel button{min-height:38px;font-size:13px}
 .inside .ih h2{font-size:17px}.inside .ih p{font-size:12px}
 .inside .ix{width:44px;height:44px;font-size:22px}
 .istage{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;padding:8px 10px 0}
@@ -341,7 +346,7 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 .inside .inote{display:none}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:500px){.pane[data-pane=quest]{grid-template-columns:40% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(orientation:landscape) and (max-height:500px){.inside .ib{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}.inside .ih{grid-column:1/-1}.istage{grid-row:2/5;grid-column:1;padding:8px}.ictl,.inside .imsg,.inside .ipart{grid-column:2}.inside .ipart{height:auto;margin-bottom:8px}}
+@media(orientation:landscape) and (max-height:500px){.inside .ib{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}.inside .ih{grid-column:1/-1}.istage{grid-row:2/5;grid-column:1;padding:8px}.ictl,.inside .imsg,.inside .ipart,.inside .insel{grid-column:2}.inside .ipart{height:auto;margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -360,7 +365,7 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
   <div class="bar" role="group" aria-label="電気の流れ">
     <button id="bCharge" aria-pressed="false">充電の流れを見る</button>
     <button id="bDis" aria-pressed="false">放電の流れを見る</button>
-        <button id="bIn" aria-haspopup="dialog">PCSの中に入る</button>
+        <button id="bIn" aria-haspopup="dialog">設備の中に入る</button>
     <span class="flowmsg" id="flowmsg">電気の粒が、どの建物を通るかが分かります。</span>
   </div>
  </section>
@@ -411,7 +416,7 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 <div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="false" aria-labelledby="shName">
   <div class="sh-top"><div><h2 id="shName"></h2><p class="real" id="shReal"></p></div><button class="x" id="shX" aria-label="閉じる">×</button></div>
   <figure class="shimg" id="shFig" hidden></figure>
-  <button class="chip" id="shIn" hidden style="width:100%;margin-bottom:10px">PCSの中に入る →（部品の町）</button>
+  <button class="chip" id="shIn" hidden style="width:100%;margin-bottom:10px">中に入る →</button>
   <p class="say" id="shSay"></p>
   <table class="spec"><tbody id="shSpec"></tbody></table>
   <div class="hoan" id="shHoan"><h4>保安の見どころ</h4><ul id="shHoanL"></ul></div>
@@ -420,13 +425,14 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 </div></div>
 
 <div class="inside" id="inside" hidden><div class="ib" role="dialog" aria-modal="true" aria-labelledby="inTitle">
-  <div class="ih"><div><h2 id="inTitle">PCSの中の町（変換工場の中）</h2><p>番号を押すと、部品の役目と点検の見どころが出ます。</p></div><button class="ix" id="inX" aria-label="閉じる">×</button></div>
-  <div class="imap" id="inMap"><img src="img/inside.jpg" alt="PCSの中を町に見立てた絵。上から交流のブレーカー、連系リレー、コイル、フィルタのコンデンサ、IGBTの工場6つ、直流の赤と青の道、大きなコンデンサ、下に電池への門。左に冷却の塔、右に制御の司令室。"></div>
+  <div class="ih"><div><h2 id="inTitle">設備の中の町</h2><p>番号を押すと、部品の役目と点検の見どころが出ます。</p></div><button class="ix" id="inX" aria-label="閉じる">×</button></div>
+  <div class="insel" id="inSeg" role="tablist" aria-label="どの設備の中か"></div>
+  <div class="imap" id="inMap"><img id="inImg" src="img/inside.jpg" alt=""></div>
   <div class="ibar"><button id="inC" aria-pressed="false">充電の通り道</button><button id="inD" aria-pressed="false">放電の通り道</button></div>
   <p class="imsg" id="inMsg" aria-live="polite">上が系統（交流）側、下が電池（直流）側です。</p>
   <div class="ipart" id="inPart"><h3 id="inName"></h3><p class="ir" id="inReal"></p><p id="inSay"></p><div class="hoan"><h4>保安の見どころ</h4><ul id="inHoan"></ul></div></div>
   <div class="inav"><button id="inPrev">← 前の部品</button><button id="inNext">次の部品 →</button></div>
-  <p class="inote">一般的な系統用PCS（非絶縁型）の中を、町に見立てたイメージです。実際の Sigen PV 100M1-HYB-JP の部品の形や配置とは違います。PCSの中を開ける作業は、メーカーの手順と停止・放電・検電の確認をしてから行ってください。</p>
+  <p class="inote" id="inNote"></p>
 </div></div>
 
 
@@ -557,7 +563,7 @@ function open(id){
  $('shHoanL').innerHTML=b.hoan.map(t=>`<li>${esc(t)}</li>`).join('');
  $('shSrc').textContent='出典：'+b.src;
  const im=[].concat(IMG[id]||[]);$('shFig').hidden=!im.length;$('shFig').replaceChildren(...im.map(u=>{const[src,cap]=[].concat(u),e=new Image();e.src=src;e.alt=cap?b.real+'（'+cap+'）':b.real;if(!cap)return e;const d=document.createElement('div');d.className='cap';const c=document.createElement('span');c.textContent=cap;d.append(e,c);return d}))
- $('shIn').hidden=id!=='inv';
+ $('shIn').hidden=!SET_OF[id];if(SET_OF[id])$('shIn').textContent=`${SETS[SET_OF[id]].tab}の中に入る →（部品の町）`;
  $('sheet').hidden=false;if(window.onOpenHook)onOpenHook(id);
  svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
  if(!seen.has(id)){seen.add(id);save();lists();svg.querySelectorAll(`.pin[data-id="${id}"]`).forEach(e=>e.classList.add('seen'))}
@@ -609,33 +615,104 @@ const PIN=[
  {id:'fan',x:18.1,y:22.8,name:'風の塔',real:'冷却ファン・ヒートシンク',say:'IGBTやコイルの熱を外へ逃がします。町の「換気塔」の中身です。',hoan:['ファンの異音・停止、吸気口のほこり・ふさがり','暑い日は熱を守るために出力を絞ることがある']},
  {id:'ctl',x:83,y:27.3,name:'司令室',real:'制御基板（制御・保護・通信）',say:'電圧・電流・周波数を見張り、IGBTに入り切りの合図（黄色い線）を出す頭脳。保護の働きやEMSとの通信もここです。',hoan:['エラー履歴・イベントの記録を見る','EMS・クラウドとの通信が途切れていないか']}
 ];
-const ROUTE=['brk','rly','acl','acc','igbt','bus','dcc','dcin'];
-let pi=0,pSeen=new Set(),pTimer=null,pMode='';
-try{pSeen=new Set(JSON.parse(localStorage.getItem('sigenTownInSeen')||'[]'))}catch(e){}
+const SETS={
+ pcs:{tab:'PCS',title:'PCSの中の町（変換工場の中）',img:'img/inside.jpg',
+  alt:'PCSの中を町に見立てた絵。上から交流のブレーカー、連系リレー、コイル、フィルタのコンデンサ、IGBTの工場6つ、直流の赤と青の道、大きなコンデンサ、下に電池への門。左に冷却の塔、右に制御の司令室。',
+  note:'一般的な系統用PCS（非絶縁型）の中を、町に見立てたイメージです。実際の Sigen PV 100M1-HYB-JP の部品の形や配置とは違います。中を開ける作業は、メーカーの手順と停止・放電・検電の確認をしてから行ってください。',
+  start:'上が系統（交流）側、下が電池（直流）側です。',pins:PIN,
+  routes:[{label:'充電の通り道',head:'充電（系統→電池）',ids:['brk','rly','acl','acc','igbt','bus','dcc','dcin'],notes:{igbt:'（交流→直流）'}},
+          {label:'放電の通り道',head:'放電（電池→系統）',ids:['dcin','dcc','bus','igbt','acc','acl','rly','brk'],notes:{igbt:'（直流→交流）'}}]},
+ bat:{tab:'蓄電池',title:'蓄電池の中の町（SigenStack の中）',img:'img/inside_bat.jpg',
+  alt:'蓄電池の中を町に見立てた絵。上から直流の門、レバーのスイッチ、ヒューズの小屋、接触器、コイルのあるDC/DCの工場、下に電池セルの倉庫が4列と温度の見張り台。左に冷却ファン、右上に消火のボンベ、右に電池の司令塔。',
+  note:'一般的な積み重ね型の蓄電池の中を、町に見立てたイメージです。実際の SigenStack の部品の形や配置とは違います。電池は止めても電気をためています。カバーを開ける作業はメーカーの手順に従ってください。',
+  start:'上がPCS側、下が電池の倉庫街です。',
+  pins:[
+   {id:'dcin',x:50,y:6.5,name:'直流の門',real:'PCSとつなぐ直流端子（BAT＋／BAT－）',say:'PCSの町の「直流の跳ね橋」から来た、太い直流の道の入口です。',hoan:['プラスとマイナスの取り違え、端子のゆるみ','ケーブルの被覆の傷・発熱']},
+   {id:'sw',x:50,y:15.6,name:'レバーの関所',real:'直流スイッチ（DCDCコントローラーのスイッチ）',say:'電池の町への直流を手で入り切りするレバー。手順書では、PCSの交流ブレーカーを入れた後にここを入れます（レバー横向き＝ON）。',hoan:['作業の前は切って、レバーの向きと表示で確かめる','入れる・切る順番は手順書どおりに']},
+   {id:'fuse',x:50,y:28.6,name:'ヒューズの小屋',real:'ヒューズ（過電流の保護）',say:'大きすぎる電流が流れると、自分が切れて電池と配線を守ります。',hoan:['切れたら原因を確かめてから、同じ定格の物に替える','発熱・変色がないか']},
+   {id:'ctt',x:50,y:41.7,name:'接触器の門',real:'直流の電磁接触器（リレー）',say:'BMSの合図で電池の回路をつないだり切り離したりする、電気仕掛けのスイッチ。異常のときはここが開きます。',hoan:['開閉の異常や接触器のエラーの履歴']},
+   {id:'dcdc',x:50,y:54,name:'電圧合わせの工場',real:'DC/DCコンバーター（SigenStack BC）',say:'電池の電圧を、PCSに合う電圧に変える工場。町の「町役場」の中身です。',hoan:['過温度・出力抑制の警報','放熱フィンのほこり']},
+   {id:'bms',x:81,y:45,name:'電池の司令塔',real:'BMS（バッテリー・マネジメント・システム）',say:'電池ひとつひとつの電圧・温度・残量（SOC）を見張り、充電しすぎ・放電しすぎを止めます。状態はPCSにも知らせます（緑と水色の線）。',hoan:['セル電圧のばらつき、SOCの表示','BMSとPCSの通信が途切れていないか']},
+   {id:'cell',x:38.6,y:72.9,name:'電池の倉庫街',real:'リチウムイオン電池（電池モジュール）',say:'電気をためる倉庫。4列の倉庫が、町の4列の電池マンションにあたります。',hoan:['膨らみ・におい・変色・液漏れがないか','モジュールの固定と端子のゆるみ']},
+   {id:'temp',x:17.6,y:83,name:'温度の見張り台',real:'温度センサー',say:'倉庫ごとに温度を測ってBMSに知らせます。熱くなりすぎると、充電や放電を絞ったり止めたりします。',hoan:['温度の記録で、1台だけ高い所がないか（サーマルカメラでも見る）']},
+   {id:'fan',x:17,y:20.2,name:'風の塔',real:'冷却ファン（強制空冷）',say:'電池の温度を保つ風を送ります。町の「風の通り道」の中身です。',hoan:['ファンの異音・停止、吸気口のふさがり']},
+   {id:'fire',x:87,y:21.5,name:'消防署',real:'火災抑制システム（煙感知・エアロゾル）',say:'煙を見つけると、消火剤（エアロゾル）を出して火を抑えます。町の「消防署」の中身です。',hoan:['感知器やボンベの表示・期限','作動したら、入る前にガスの排気と安全を確かめる']}],
+  routes:[{label:'充電の通り道',head:'充電（PCS→電池）',ids:['dcin','sw','fuse','ctt','dcdc','cell']},
+          {label:'放電の通り道',head:'放電（電池→PCS）',ids:['cell','dcdc','ctt','fuse','sw','dcin']}]},
+ tr:{tab:'変圧器',title:'変圧器の中の町（ダウントランスの中）',img:'img/inside_tr.jpg',
+  alt:'変圧器の中を町に見立てた絵。上から系統の門、端子台、三つのブレーカー、鉄心と銅色のコイル3本、端子台、下にPCSへの門。左に換気の窓、左上に避雷器、右上に温度計、右下に接地の端子。',
+  note:'一般的な屋外キュービクル式の変圧器の中を、町に見立てたイメージです。実際の機器の形や部品（避雷器の有無など）とは違います。',
+  start:'上が系統側、下がPCS側です。',
+  pins:[
+   {id:'gin',x:50,y:5.9,name:'系統の門',real:'系統側の電線の入口（三相）',say:'1号柱から来た、電力会社の系統の電気の入口です。',hoan:['ケーブルの被覆の傷、引込口のすき間（小動物・雨水）']},
+   {id:'t1',x:50,y:23.1,name:'系統側の端子台',real:'端子台（系統側）',say:'太いボルトで電線をつなぐ所です。',hoan:['端子のゆるみ・変色（サーマルカメラで温度も見る）']},
+   {id:'brk',x:50,y:37.1,name:'ブレーカーの見張り小屋',real:'配線用遮断器（ブレーカーBOX）',say:'変圧器に流れる電気を入り切りし、大きすぎる電流が流れたら切れて守ります。',hoan:['入・切の表示、トリップしていないか']},
+   {id:'core',x:50,y:56,name:'鉄心とコイルの塔',real:'変圧器の本体（鉄心と三相の巻線）',say:'鉄心に巻いた2組のコイルで電圧を変えます。三相なのでコイルが3本並びます。資料の効率は97.4%。',hoan:['うなり音・におい・変色','絶縁抵抗の測定（年次点検）']},
+   {id:'t2',x:50,y:78.8,name:'PCS側の端子台',real:'端子台（PCS側）',say:'電圧を変えた電気が、PCSへ向かう前に通る所です。',hoan:['端子のゆるみ・変色']},
+   {id:'gout',x:50,y:95.7,name:'PCSへの門',real:'PCS側の電線の出口',say:'PCSの町の「連系の関所」へ向かう出口です。',hoan:['ケーブルの固定、出口のすき間']},
+   {id:'vent',x:12.2,y:27.7,name:'風の窓',real:'換気口（ガラリ）',say:'本体の熱を外へ逃がす窓です。',hoan:['ふさがり、虫や鳥の巣、雨の吹き込み']},
+   {id:'temp',x:82.5,y:21.5,name:'温度計の見張り台',real:'温度計',say:'本体の温度を見張ります。',hoan:['温度の記録と、いつもとの違い']},
+   {id:'earth',x:86.4,y:79.8,name:'接地の杭',real:'接地線・接地端子',say:'漏れた電気を大地へ逃がして、感電や機器の故障を防ぐ道です。',hoan:['接地線の外れ・腐食','接地抵抗の測定（年次点検）']},
+   {id:'la',x:28.8,y:14,name:'雷の番人',real:'避雷器（イメージ）',say:'雷で高い電圧が来たとき、大地へ逃がして機器を守ります。',hoan:['がいしのひび・汚れ','実際に付いているかは機器の資料で確かめる']}],
+  routes:[{label:'充電の通り道',head:'充電（系統→PCS）',ids:['gin','t1','brk','core','t2','gout']},
+          {label:'放電の通り道',head:'放電（PCS→系統）',ids:['gout','t2','core','brk','t1','gin']}]},
+ ems:{tab:'通信盤',title:'通信盤の中の町（EMS盤の中）',img:'img/inside_ems.jpg',
+  alt:'通信盤の中を町に見立てた絵。上から電源の門、ブレーカー、避雷器、直流電源、アンテナのルーター、LANのハブの交差点、左下にゲートウェイの小型PC、下に端子台。左上に監視室、右に計器の見張り台。',
+  note:'一般的なEMS盤の中を、町に見立てたイメージです。デジタルグリッド型・テンサー・オナンバ型とも、実際の機器の形や配置とは違います。',
+  start:'上が電源の入口、下がPCS・計器への通信線です。',
+  pins:[
+   {id:'pin',x:50,y:5.9,name:'電源の門',real:'AC電源の入口',say:'電気の帳場（電灯動力盤）から来る、通信盤の電源です。',hoan:['電源の線のゆるみ']},
+   {id:'brk',x:50,y:17.6,name:'小さなブレーカー',real:'配線用遮断器',say:'通信機器の電源を入り切りします。',hoan:['入・切の表示、トリップしていないか']},
+   {id:'spd',x:50,y:27.7,name:'雷よけの番小屋',real:'SPD（サージ防護デバイス）',say:'雷などで電源に入る高い電圧を逃がして、通信機器を守ります。',hoan:['劣化表示（窓の色）','雷のあとは特に確かめる']},
+   {id:'psu',x:50,y:39,name:'電源の変電所',real:'直流電源装置（AC→DC 12V／24V）',say:'交流を、ルーターやPCが使う直流に変えます。',hoan:['出力のランプ・電圧','発熱']},
+   {id:'rtr',x:50,y:51.4,name:'電波塔',real:'4G通信ルーター',say:'携帯の電波でクラウドとつなぐ出入口。ここが止まると、遠くから見えなくなります。',hoan:['電波の強さ・通信ランプ','SIMの契約・データ量']},
+   {id:'hub',x:50,y:63.5,name:'LANの交差点',real:'LANのハブ（スイッチングハブ）',say:'ルーター・ゲートウェイ・PCSなどを、LANケーブルでつなぐ交差点です。',hoan:['リンクランプ、ケーブルの抜け・ゆるみ']},
+   {id:'gw',x:23.4,y:80,name:'司令室',real:'ゲートウェイ（小型PC）',say:'クラウドの指令を受けて、PCSに「充電して」「放電して」を伝えるEMSの頭脳です。',hoan:['電源・動作ランプ','再起動の記録・時刻のずれ']},
+   {id:'tb',x:57.6,y:82,name:'端子台の通り',real:'端子台（RS485などの通信線）',say:'電力量計などとつなぐ、細い通信線をまとめる所です。',hoan:['ねじのゆるみ・線の外れ']},
+   {id:'mtr',x:83,y:48.8,name:'計器の見張り台',real:'電力量計・計測器との通信',say:'電気の量を読み取って、ゲートウェイへ送ります。',hoan:['値が更新されているか（止まっていないか）']},
+   {id:'out',x:50,y:95.7,name:'通信の門',real:'PCS・計器へ向かう通信線',say:'PCSの町の「通信局」や、電気の帳場へ向かう通信線の出口です。',hoan:['ケーブルの固定、出口のすき間']},
+   {id:'cloud',x:18.6,y:27.3,name:'遠くの監視室',real:'クラウド・遠隔監視（イメージ）',say:'4Gの電波の先にある監視の窓口。充電・放電の指令はここから来ます。',hoan:['「オフライン」の通知が来たら、電源→ルーター→ハブの順に見る']}],
+  routes:[{label:'電源の通り道',head:'電源',ids:['pin','brk','spd','psu','rtr']},
+          {label:'指令の通り道',head:'指令（クラウド→PCS）',ids:['cloud','rtr','hub','gw','out']}]}
+};
+const SET_OF={inv:'pcs',bc:'bat',mod:'bat',base:'bat',tr:'tr',ems:'ems'};
+let setK='pcs',pi=0,pSeen=new Set(),pTimer=null,pMode=-1;
+try{pSeen=new Set(JSON.parse(localStorage.getItem('sigenTownInSeen2')||'[]'))}catch(e){}
 const inMap=$('inMap');
-inMap.insertAdjacentHTML('beforeend',PIN.map((q,i)=>`<button class="ipin" style="left:${q.x}%;top:${q.y}%" data-p="${i}" aria-pressed="false" aria-label="${i+1}. ${esc(q.name)}">${i+1}</button>`).join(''));
+const cur2=()=>SETS[setK];
+$('inSeg').innerHTML=Object.entries(SETS).map(([k,v])=>`<button role="tab" data-set="${k}">${esc(v.tab)}</button>`).join('');
+function useSet(k){
+ if(!SETS[k])k='pcs';pFlow(-1);setK=k;pi=0;const S=cur2();
+ $('inTitle').textContent=S.title;$('inImg').src=S.img;$('inImg').alt=S.alt;$('inNote').textContent=S.note;
+ $('inSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.set===k));
+ inMap.querySelectorAll('.ipin').forEach(e=>e.remove());
+ inMap.insertAdjacentHTML('beforeend',S.pins.map((q,i)=>`<button class="ipin" style="left:${q.x}%;top:${q.y}%" data-p="${i}" aria-pressed="false" aria-label="${i+1}. ${esc(q.name)}">${i+1}</button>`).join(''));
+ $('inC').textContent=S.routes[0].label;$('inD').textContent=S.routes[1].label;
+ $('inMsg').textContent=S.start;pShow(0);
+}
 function pShow(i){
- pi=(i+PIN.length)%PIN.length;const q=PIN[pi];
+ const S=cur2();pi=(i+S.pins.length)%S.pins.length;const q=S.pins[pi];
  $('inName').textContent=`${pi+1}. ${q.name}`;$('inReal').textContent=q.real;$('inSay').textContent=q.say;
  $('inHoan').innerHTML=q.hoan.map(t=>`<li>${esc(t)}</li>`).join('');
- pSeen.add(q.id);try{localStorage.setItem('sigenTownInSeen',JSON.stringify([...pSeen]))}catch(e){}
- inMap.querySelectorAll('.ipin').forEach((b,k)=>{b.setAttribute('aria-pressed',k===pi);b.classList.toggle('seen',pSeen.has(PIN[k].id))});
+ pSeen.add(setK+':'+q.id);try{localStorage.setItem('sigenTownInSeen2',JSON.stringify([...pSeen]))}catch(e){}
+ inMap.querySelectorAll('.ipin').forEach((b,k)=>{b.setAttribute('aria-pressed',k===pi);b.classList.toggle('seen',pSeen.has(setK+':'+S.pins[k].id))});
 }
-function pFlow(dir){
+function pFlow(n){
  clearInterval(pTimer);inMap.querySelectorAll('.go').forEach(e=>e.classList.remove('go'));
- if(pMode===dir||!dir){pMode='';$('inC').setAttribute('aria-pressed',false);$('inD').setAttribute('aria-pressed',false);$('inMsg').textContent='上が系統（交流）側、下が電池（直流）側です。';return}
- pMode=dir;$('inC').setAttribute('aria-pressed',dir==='c');$('inD').setAttribute('aria-pressed',dir==='d');
- const r=dir==='c'?ROUTE:[...ROUTE].reverse();let k=0;
- const tick=()=>{inMap.querySelectorAll('.go').forEach(e=>e.classList.remove('go'));const i=PIN.findIndex(q=>q.id===r[k]);inMap.querySelector(`[data-p="${i}"]`).classList.add('go');
-  $('inMsg').innerHTML=`${dir==='c'?'充電（系統→電池）':'放電（電池→系統）'}：いま <b>${esc(PIN[i].name)}</b>`+(PIN[i].id==='igbt'?(dir==='c'?'（交流→直流）':'（直流→交流）'):'');k=(k+1)%r.length};
+ if(pMode===n||n<0){pMode=-1;$('inC').setAttribute('aria-pressed',false);$('inD').setAttribute('aria-pressed',false);$('inMsg').textContent=cur2().start;return}
+ pMode=n;$('inC').setAttribute('aria-pressed',n===0);$('inD').setAttribute('aria-pressed',n===1);
+ const S=cur2(),R=S.routes[n];let k=0;
+ const tick=()=>{inMap.querySelectorAll('.go').forEach(e=>e.classList.remove('go'));const i=S.pins.findIndex(q=>q.id===R.ids[k]);inMap.querySelector(`[data-p="${i}"]`).classList.add('go');
+  $('inMsg').innerHTML=`${esc(R.head)}：いま <b>${esc(S.pins[i].name)}</b>${esc((R.notes||{})[R.ids[k]]||'')}`;k=(k+1)%R.ids.length};
  tick();if(!matchMedia('(prefers-reduced-motion:reduce)').matches)pTimer=setInterval(tick,1100);
 }
-function inOpen(){close();if(mode)flow(mode);$('inside').hidden=false;pShow(pi);$('inX').focus()}
-function inClose(){pFlow('');$('inside').hidden=true}
+function inOpen(k){close();if(mode)flow(mode);useSet(typeof k==='string'?k:setK);$('inside').hidden=false;$('inX').focus()}
+function inClose(){pFlow(-1);$('inside').hidden=true}
+$('inSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-set]');if(b)useSet(b.dataset.set)});
 inMap.addEventListener('click',e=>{const b=e.target.closest('.ipin');if(b)pShow(+b.dataset.p)});
 $('inX').onclick=inClose;$('inPrev').onclick=()=>pShow(pi-1);$('inNext').onclick=()=>pShow(pi+1);
-$('inC').onclick=()=>pFlow('c');$('inD').onclick=()=>pFlow('d');
-$('bIn').onclick=inOpen;$('shIn').onclick=inOpen;
+$('inC').onclick=()=>pFlow(0);$('inD').onclick=()=>pFlow(1);
+$('bIn').onclick=()=>inOpen();$('shIn').onclick=()=>inOpen(SET_OF[B[cur].id]);
 $('inside').addEventListener('click',e=>{if(e.target.id==='inside')inClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('inside').hidden)inClose()});
 
