@@ -322,23 +322,27 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 .shbody .shimg img{max-height:min(34dvh,240px)}
 .shbody .spec{width:100%;margin-top:10px}
 .sheet .nav{margin:10px 16px 14px!important}
-/* inside view: one screen */
-.inside .ib{height:100%;display:flex;flex-direction:column;overflow:hidden}
-.inside .ih{flex:none;padding:8px 12px}
-.inside .insel{flex:none;margin:8px 10px 0}.inside .insel button{min-height:38px;font-size:13px}
-.inside .ih h2{font-size:17px}.inside .ih p{font-size:12px}
-.inside .ix{width:44px;height:44px;font-size:22px}
-.istage{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;padding:8px 10px 0}
-.inside .imap{margin:0;height:100%;aspect-ratio:2/3;max-width:100%}
-.inside .imap img{height:100%;width:100%;object-fit:fill}
-.inside .ipin{width:28px;height:28px;font-size:13px;border-width:2px}
-.ictl{flex:none;display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:6px;margin:8px 10px 0}
+/* inside view: picture fills the screen */
+.inside{padding:0;background:#081428;align-items:stretch}
+.inside .ib{max-width:none;width:100%;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.inside .ih{flex:none;padding:calc(env(safe-area-inset-top,0px) + 6px) 10px 6px;border-bottom:0;background:#065145}
+.inside .ih h2{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.inside .ih p{display:none}
+.inside .ix{width:40px;height:40px;font-size:20px;border-width:2px}
+.inside .insel{flex:none;margin:0;border:0;border-bottom:2px solid #1d4d5b;border-radius:0}.inside .insel button{min-height:36px;font-size:13px}
+.istage{flex:1 1 auto;min-height:0;position:relative;container-type:size;display:flex;justify-content:center;align-items:center;padding:0}
+.inside .imap{margin:0;border:0;border-radius:0;width:min(100cqw,66.667cqh);height:auto;aspect-ratio:2/3}
+.inside .imap img{width:100%;height:100%;object-fit:fill}
+.inside .ipin{width:30px;height:30px;font-size:14px;border-width:2px}
+.inside .imsg{position:absolute;left:8px;right:8px;top:6px;z-index:3;margin:0;width:fit-content;max-width:calc(100% - 16px);font-size:12px;min-height:0;padding:3px 10px;border-radius:999px;background:rgb(8 20 40/.82);color:#eef3f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.ictl{flex:none;display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:6px;padding:6px 10px calc(env(safe-area-inset-bottom,0px) + 8px);background:#0b2a36;border-top:2px solid #1d4d5b}
 .ictl button{font:inherit;font-size:14px;font-weight:700;min-height:42px;border-radius:10px;border:2px solid #2c5a55;background:#0d3236;color:#eef3f6;cursor:pointer;padding:0 4px}
 .ictl #inPrev,.ictl #inNext{border-color:#fff;background:transparent;font-size:22px}
 .ictl button[aria-pressed=true]{background:#e8bf36;border-color:#e8bf36;color:#1b1608}
-.inside .imsg{flex:none;margin:4px 12px 0;font-size:12px;min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.inside .ipart{flex:none;margin:4px 10px 10px;padding:8px 12px;height:clamp(150px,27dvh,210px);overflow:auto}
-.inside .ipart .iseg{margin-bottom:6px}.inside .ipart .iseg button{min-height:34px;font-size:13px}
+.inside .ipart{position:absolute;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:4;margin:0;padding:10px 12px;max-height:45%;overflow:auto;background:rgb(13 50 54/.97);border:2px solid #fff;border-radius:12px;box-shadow:0 6px 24px rgb(0 0 0/.45);display:none}
+.inside .ipart.open{display:block}
+.inside .ipart.top{top:38px;bottom:auto}
+.inside .ipart .pclose{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:8px;border:2px solid #7ce1b3;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.inside .ipart .iseg{margin:0 42px 6px 0}.inside .ipart .iseg button{min-height:32px;font-size:13px}
 .inside .ipart h3{font-size:16px}.inside .ipart .ir{font-size:12px;margin:0 0 4px}.inside .ipart p{font-size:14px;line-height:1.55}
 .inside .ipart .hoan{display:none;margin-top:0}
 .inside .ipart[data-ps=hoan] #inSay,.inside .ipart[data-ps=hoan] .ir{display:none}
@@ -346,7 +350,6 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 .inside .inote{display:none}
 @media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(orientation:landscape) and (max-height:500px){.pane[data-pane=quest]{grid-template-columns:40% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(orientation:landscape) and (max-height:500px){.inside .ib{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}.inside .ih{grid-column:1/-1}.istage{grid-row:2/5;grid-column:1;padding:8px}.ictl,.inside .imsg,.inside .ipart,.inside .insel{grid-column:2}.inside .ipart{height:auto;margin-bottom:8px}}
 </style>
 </head>
 <body>
@@ -872,6 +875,13 @@ $('inPrev').textContent='‹';$('inNext').textContent='›';$('inPrev').setAttri
 const part=$('inPart');part.insertAdjacentHTML('afterbegin','<div class="seg iseg" role="tablist"><button role="tab" data-ps="say" aria-selected="true">役目</button><button role="tab" data-ps="hoan" aria-selected="false">保安の見どころ</button></div>');
 part.querySelector('.iseg').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;part.dataset.ps=b.dataset.ps;part.querySelectorAll('.iseg button').forEach(x=>x.setAttribute('aria-selected',x===b))});
 im.addEventListener('click',()=>{part.dataset.ps='say';part.querySelectorAll('.iseg button').forEach((x,k)=>x.setAttribute('aria-selected',k===0))});
+stage.append($('inMsg'));stage.append(part);
+part.insertAdjacentHTML('afterbegin','<button class="pclose" aria-label="説明を閉じる">×</button>');
+part.querySelector('.pclose').onclick=()=>part.classList.remove('open');
+const place=()=>requestAnimationFrame(()=>{const q=im.querySelector('.ipin[aria-pressed=true]');part.classList.toggle('top',!!q&&parseFloat(q.style.top)>50)});
+im.addEventListener('click',e=>{if(e.target.closest('.ipin')){part.classList.add('open');place()}});
+$('inPrev').addEventListener('click',()=>{part.classList.add('open');place()});$('inNext').addEventListener('click',()=>{part.classList.add('open');place()});
+$('inSeg').addEventListener('click',()=>part.classList.remove('open'));$('bIn').addEventListener('click',()=>part.classList.remove('open'));
 ib.querySelector('.ih p').textContent='番号を押すと部品の説明。実際の機種の配置とは違うイメージです。';
 }
 </script>
