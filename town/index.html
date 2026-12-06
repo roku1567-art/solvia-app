@@ -236,36 +236,138 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 .alarmsky .town{background:linear-gradient(#f6d9d2,#f4f1ea)}
 @media(min-width:900px){.pane[data-pane=town]{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.pane[data-pane=town] .townslot{grid-row:span 2}}
 @media(orientation:landscape) and (max-height:500px){.band2{display:none}.town svg{max-height:70dvh}.tabbar button{min-height:48px;flex-direction:row;gap:8px}.tabbar button svg{width:24px;height:24px}}
+
+
+/* ---- one-screen layout (no page scroll) ---- */
+.app{grid-template-rows:auto minmax(0,1fr) auto}
+.band2{display:none}
+#lists[hidden],#stepsSrc[hidden]{display:none}
+.hd h1 span{display:flex;flex-direction:column;line-height:1.15}
+.hd h1 small{font-size:11px;font-weight:500;color:#cfe9e0;letter-spacing:0}
+.seenchip{font-size:12px;color:#cfe9e0;white-space:nowrap}.seenchip b{font-size:16px;color:#fff}
+#main{overflow:hidden;padding:10px max(10px,env(safe-area-inset-right,0px)) 10px max(10px,env(safe-area-inset-left,0px))}
+.pane{height:100%;min-height:0;gap:10px;align-content:stretch}
+.seg{display:flex;gap:0;border:2px solid #fff;border-radius:10px;overflow:hidden;background:var(--band);flex:none}
+.seg button{flex:1;min-width:0;font:700 14px/1.2 inherit;color:#d9e6ec;background:transparent;border:0;border-right:1px solid #2c5a55;padding:8px 4px;min-height:42px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.seg button:last-child{border-right:0}
+.seg button small{font-size:11px;font-weight:500;color:var(--sub)}
+.seg button[aria-selected=true]{background:var(--hq2);color:#fff;box-shadow:inset 0 -3px 0 var(--mint)}
+.seg button[aria-selected=true] small{color:#cfe9e0}
+/* town pane */
+.pane[data-pane=town]{grid-template-rows:auto minmax(0,1fr) auto}
+.viewbox{min-height:0;position:relative}
+.viewbox .townslot,.viewbox .scene{position:absolute;inset:0}
+.viewbox .townslot[hidden],.viewbox .scene[hidden]{display:none}
+.townslot .town{height:100%;display:flex;align-items:center;justify-content:center}
+.town svg{width:100%;height:100%;max-height:none}
+.viewbox .scene{display:block}
+.viewbox .scene img{width:100%;height:100%;max-height:none;object-fit:cover}
+.bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bar button{min-height:46px;padding:6px 4px;font-size:14px;line-height:1.25}
+#bIn{background:var(--navy);border-color:#fff}
+.flowmsg{grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;min-height:2.9em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* buildings pane */
+.pane[data-pane=list]{grid-template-rows:auto minmax(0,1fr)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;min-height:0}
+.tile2{font:inherit;text-align:left;display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;background:var(--navy);color:var(--txt);border:2px solid #2d4a8a;border-radius:10px;padding:6px 10px;min-height:0;cursor:pointer;overflow:hidden}
+.tile2 b{width:26px;height:26px;border-radius:50%;border:2px solid var(--sub);display:grid;place-items:center;font-size:13px}
+.tile2.seen b{background:var(--yel);border-color:var(--yel);color:#1b1608}
+.tile2 span{font-size:14px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.tile2 small{display:block;font-size:11px;font-weight:500;color:var(--sub);line-height:1.3}
+/* quest pane */
+.pane[data-pane=quest]{grid-template-rows:minmax(90px,24%) minmax(0,1fr)}
+.pane[data-pane=quest] .townslot .town{height:100%}
+.quest{display:flex;flex-direction:column;gap:6px;padding:10px 12px;min-height:0;overflow:auto}
+.quest .qhead{display:none}
+.qbar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.qbar .chip{min-height:40px;padding:0;font-size:22px}
+.qbar span{font-size:13px;color:var(--sub);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qbar span b{color:var(--txt)}
+.alarm{padding:8px 10px}.alarm b{font-size:15px}.alarm p{font-size:13px;line-height:1.45}
+.qq{font-size:15px;margin:2px 0 0}
+.qopts{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.qopts button{min-height:44px;padding:5px 8px;font-size:13px;line-height:1.35}
+.quest:has(.qfb:not([hidden]):not(.ng)) .qopts{display:none}
+.qfb{margin:0;font-size:14px;padding:8px 12px}
+.qnote{display:none}
+/* steps pane */
+.pane[data-pane=steps]{grid-template-rows:minmax(0,1fr)}
+.pager{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:10px;min-height:0;background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px;padding:12px 14px}
+.pg-head{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--sub)}.pg-head b{font-size:16px;color:var(--yel);white-space:nowrap}
+.pg-card{min-height:0;overflow:auto;background:var(--card2);border:2px solid var(--cardline);border-radius:12px;padding:14px 16px}
+.pg-n{width:44px;height:44px;border-radius:50%;background:var(--yel);color:#1b1608;font:800 20px/44px inherit;text-align:center;margin-bottom:8px}
+.pg-card h3{font:800 19px/1.35 inherit;margin:0 0 8px}
+.pg-card p{margin:0 0 8px;font-size:15px;line-height:1.65}
+.pg-card .spec{font-size:14px}.pg-card .spec th,.pg-card .spec td{border-color:rgb(255 255 255/.18)}.pg-card .spec th{color:var(--sub)}
+.pg-dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.pg-dots button{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0;cursor:pointer}
+.pg-dots button[aria-current=true]{background:var(--yel);border-color:var(--yel)}
+.pg-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip:disabled{opacity:.35}
+/* detail sheet: fixed height, three pages */
+.sheet .in{height:100%;display:flex;flex-direction:column;overflow:hidden;padding:0}
+.sheet .in>*{flex:none}
+.shseg{margin:10px 16px 0!important}
+.shbody{flex:1 1 auto!important;min-height:0;overflow:auto;padding:0 16px}
+.shbody>*{margin-left:0!important;margin-right:0!important}
+.shbody>[data-s]{display:none}
+.in[data-sec=a] .shbody>[data-s=a]{display:block}
+.in[data-sec=a] .shbody>#shFig[data-s=a]{display:flex}
+.in[data-sec=a] .shbody>#shIn[hidden]{display:none}
+.in[data-sec=b] .shbody>[data-s=b]{display:table}
+.in[data-sec=c] .shbody>[data-s=c]{display:block}
+.shbody .shimg img{max-height:min(34dvh,240px)}
+.shbody .spec{width:100%;margin-top:10px}
+.sheet .nav{margin:10px 16px 14px!important}
+/* inside view: one screen */
+.inside .ib{height:100%;display:flex;flex-direction:column;overflow:hidden}
+.inside .ih{flex:none;padding:8px 12px}
+.inside .ih h2{font-size:17px}.inside .ih p{font-size:12px}
+.inside .ix{width:44px;height:44px;font-size:22px}
+.istage{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;padding:8px 10px 0}
+.inside .imap{margin:0;height:100%;aspect-ratio:2/3;max-width:100%}
+.inside .imap img{height:100%;width:100%;object-fit:fill}
+.inside .ipin{width:28px;height:28px;font-size:13px;border-width:2px}
+.ictl{flex:none;display:grid;grid-template-columns:44px 1fr 1fr 44px;gap:6px;margin:8px 10px 0}
+.ictl button{font:inherit;font-size:14px;font-weight:700;min-height:42px;border-radius:10px;border:2px solid #2c5a55;background:#0d3236;color:#eef3f6;cursor:pointer;padding:0 4px}
+.ictl #inPrev,.ictl #inNext{border-color:#fff;background:transparent;font-size:22px}
+.ictl button[aria-pressed=true]{background:#e8bf36;border-color:#e8bf36;color:#1b1608}
+.inside .imsg{flex:none;margin:4px 12px 0;font-size:12px;min-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inside .ipart{flex:none;margin:4px 10px 10px;padding:8px 12px;height:clamp(150px,27dvh,210px);overflow:auto}
+.inside .ipart .iseg{margin-bottom:6px}.inside .ipart .iseg button{min-height:34px;font-size:13px}
+.inside .ipart h3{font-size:16px}.inside .ipart .ir{font-size:12px;margin:0 0 4px}.inside .ipart p{font-size:14px;line-height:1.55}
+.inside .ipart .hoan{display:none;margin-top:0}
+.inside .ipart[data-ps=hoan] #inSay,.inside .ipart[data-ps=hoan] .ir{display:none}
+.inside .ipart[data-ps=hoan] .hoan{display:block}
+.inside .inote{display:none}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:500px){.pane[data-pane=quest]{grid-template-columns:40% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(orientation:landscape) and (max-height:500px){.inside .ib{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}.inside .ih{grid-column:1/-1}.istage{grid-row:2/5;grid-column:1;padding:8px}.ictl,.inside .imsg,.inside .ipart{grid-column:2}.inside .ipart{height:auto;margin-bottom:8px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="hd">
-  <h1><i aria-hidden="true"></i><span>蓄電所の町</span></h1>
+  <h1><i aria-hidden="true"></i><span>蓄電所の町<small>電池18台・約217kWh</small></span></h1>
+  <span class="seenchip">見学 <b id="seenN">0/20</b></span>
   <a class="chipb" href="../corporate/" aria-label="SOLVIAへ戻る">SOLVIA</a>
 </header>
-<div class="band2"><div class="stats">
-    <div class="stat"><b>18台</b><span>電池モジュール（4列：5・5・4・4段）</span></div>
-    <div class="stat"><b>約217kWh</b><span>12.06kWh × 18</span></div>
-    <div class="stat"><b id="seenN">0/20</b><span>見学した建物</span></div>
-  </div>
-</div>
 <main id="main">
  <section class="pane" data-pane="town" aria-label="町">
-  <div class="townslot"><div class="town"><svg id="svg" role="img" aria-label="PCSの町と蓄電池の町のミニチュア"></svg></div>
+  <div class="seg" role="tablist" aria-label="町の見え方"><button role="tab" data-view="model" aria-selected="true">模型</button><button role="tab" data-view="scene" aria-selected="false">現場の全景</button></div>
+  <div class="viewbox"><div class="townslot"><div class="town"><svg id="svg" role="img" aria-label="PCSの町と蓄電池の町のミニチュア"></svg></div>
   </div>
+  <figure class="scene" hidden><img src="img/scene.jpg" alt="雨の日の蓄電所。引込柱、変圧器、PCS、EMS盤、蓄電池4列がフェンスの中に並んでいる"><figcaption>現場のイメージ（雨の日）。左から引込柱・変圧器・PCS・EMS盤・蓄電池4列。</figcaption></figure></div>
   <div class="bar" role="group" aria-label="電気の流れ">
     <button id="bCharge" aria-pressed="false">充電の流れを見る</button>
     <button id="bDis" aria-pressed="false">放電の流れを見る</button>
         <button id="bIn" aria-haspopup="dialog">PCSの中に入る</button>
     <span class="flowmsg" id="flowmsg">電気の粒が、どの建物を通るかが分かります。</span>
   </div>
-  <figure class="scene"><img src="img/scene.jpg" alt="雨の日の蓄電所。引込柱、変圧器、PCS、EMS盤、蓄電池4列がフェンスの中に並んでいる"><figcaption>現場のイメージ（雨の日）。左から引込柱・変圧器・PCS・EMS盤・蓄電池4列。</figcaption></figure>
  </section>
  <section class="pane" data-pane="list" aria-label="建物" hidden>
-  <div class="panel"><h2>町の案内図</h2><p class="lead">番号は町のピンと同じです。黄色は見学済み。</p>
-  <div class="grid3" id="lists"></div>
-  <p class="note">配置は会社の配置図 Ver3.0（2026.08.08）をもとにしています。数字は取扱説明書、製品・蓄電池の仕様書、系統連系協議用技術資料、現地調整手順書、設置に関する検討用資料、出荷検査報告書、蓄電池ラベル、耐震計算書、U型ケーブル施工ガイド、出力制御の代表協議一覧、デジタルグリッド機器取扱説明書、HSQT2-500カタログ、通信機器の取扱説明書、デジタルグリッドの引渡し前確認依頼書・セットアップガイド、1号柱の標準設計、トランスの仕様書・展開接続図・外形図（来歴2）・チェック表・架台図、HSQT2-500設定値表から。「保安の見どころ」は阿部用のメモで、メーカーの指示ではありません。</p></div>
+  <div class="seg" role="tablist" aria-label="地区" id="distSeg"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="grid3" id="lists" hidden></div>
  </section>
  <section class="pane" data-pane="quest" aria-label="異常" hidden>
   <div class="townslot"></div>
@@ -279,8 +381,8 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
   
  </section>
  <section class="pane" data-pane="steps" aria-label="手順" hidden>
-  <div class="panel"><h2>電源を入れる順番と、止まったときの戻し方</h2><p class="lead">低圧系統用地蓄電池 現地調整手順書（V1.0）より。設定はmySigenアプリで行います。</p>
-  <div class="steps">
+  <div class="pager" id="pager"><div class="pg-head"><b id="pgNo"></b><span>電源を入れる順番と、止まったときの戻し方</span></div><div class="pg-card" id="pgCard" aria-live="polite"></div><div class="pg-dots" id="pgDots"></div><div class="pg-nav"><button class="chip" id="pgPrev">← 前へ</button><button class="chip" id="pgNext">次へ →</button></div></div>
+  <div hidden id="stepsSrc"><div class="steps">
    <ol class="flowlist">
     <li><b>配線の確認</b><span>手順書7章のチェックリストで、各機器の配線を確かめる。</span></li>
     <li><b>PCSの交流ブレーカーを入れる</b><span>次に、DCDCコントローラーのスイッチを入れる（レバー横向き＝ON）。</span></li>
@@ -296,7 +398,6 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
     <table class="spec"><tbody><tr><th>マスクしない</th><td>系統が戻ると、PCSは自動で復帰する</td></tr><tr><th>マスクする</th><td>系統が戻っても止まったまま。手動で復帰させる</td></tr></tbody></table>
     <div class="hoan"><h4>保安の見どころ</h4><ul><li>どちらの設定かを現場ごとに記録しておく</li><li>手動で戻すときは、停止原因と安全を確かめてから（O&Mの兼務の判断と同じ考え方）</li></ul></div>
    </div>
-  
   </div>
  </section>
 </main>
@@ -457,7 +558,7 @@ function open(id){
  $('shSrc').textContent='出典：'+b.src;
  const im=[].concat(IMG[id]||[]);$('shFig').hidden=!im.length;$('shFig').replaceChildren(...im.map(u=>{const[src,cap]=[].concat(u),e=new Image();e.src=src;e.alt=cap?b.real+'（'+cap+'）':b.real;if(!cap)return e;const d=document.createElement('div');d.className='cap';const c=document.createElement('span');c.textContent=cap;d.append(e,c);return d}))
  $('shIn').hidden=id!=='inv';
- $('sheet').hidden=false;
+ $('sheet').hidden=false;if(window.onOpenHook)onOpenHook(id);
  svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
  if(!seen.has(id)){seen.add(id);save();lists();svg.querySelectorAll(`.pin[data-id="${id}"]`).forEach(e=>e.classList.add('seen'))}
 }
@@ -636,6 +737,65 @@ document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.
 let first=location.hash.slice(1);if(!TABS.includes(first)){try{first=localStorage.getItem('sigenTownTab')||'town'}catch(e){first='town'}}
 tab(first,false);
 window.addEventListener('hashchange',()=>tab(location.hash.slice(1),false));
+
+/* ---- one-screen, tap-to-switch layout ---- */
+/* town: model / scene */
+document.querySelector('.pane[data-pane=town] .seg').addEventListener('click',e=>{const b=e.target.closest('button[data-view]');if(!b)return;
+ const sc=b.dataset.view==='scene';document.querySelectorAll('.pane[data-pane=town] .seg button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelector('.pane[data-pane=town] .scene').hidden=!sc;document.querySelector('.pane[data-pane=town] .townslot').hidden=sc;if(sc&&mode)flow(mode)});
+/* buildings: district segments + tiles */
+let dist='grid';
+function tiles(){
+ $('distSeg').innerHTML=Object.keys(D).map(k=>`<button role="tab" data-d="${k}" aria-selected="${k===dist}">${esc(D[k].name.replace(/（.*）/,''))}<small>${B.filter(b=>b.d===k&&seen.has(b.id)).length}/${B.filter(b=>b.d===k).length}</small></button>`).join('');
+ $('tiles').innerHTML=B.map((b,i)=>b.d!==dist?'':`<button class="tile2 ${seen.has(b.id)?'seen':''}" data-id="${b.id}"><b>${i+1}</b><span>${esc(b.name)}<small>${esc(b.real)}</small></span></button>`).join('');
+}
+$('distSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(b){dist=b.dataset.d;tiles()}});
+$('tiles').addEventListener('click',e=>{const t=e.target.closest('button[data-id]');if(t)open(t.dataset.id)});
+tiles();
+/* detail sheet: three pages */
+const shIn=document.querySelector('#sheet .in');
+const secs=[['a','説明'],['b','仕様'],['c','保安']];
+shIn.querySelector('.sh-top').insertAdjacentHTML('afterend',`<div class="seg shseg" role="tablist">${secs.map(([k,n])=>`<button role="tab" data-sec="${k}">${n}</button>`).join('')}</div>`);
+const body=document.createElement('div');body.className='shbody';
+const navEl=shIn.querySelector('.nav');
+['shFig','shIn','shSay'].forEach(id=>{const e=$(id);e.dataset.s='a';body.append(e)});
+const spec=shIn.querySelector('.spec');spec.dataset.s='b';body.append(spec);
+['shHoan','shSrc'].forEach(id=>{const e=$(id);e.dataset.s='c';body.append(e)});
+shIn.insertBefore(body,navEl);
+function sec(k){shIn.dataset.sec=k;shIn.querySelectorAll('.shseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec===k));body.scrollTop=0}
+shIn.querySelector('.shseg').addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(b)sec(b.dataset.sec)});
+window.onOpenHook=()=>{sec('a');tiles()};
+/* steps: one card at a time */
+const pages=[...document.querySelectorAll('#stepsSrc .flowlist li')].map((li,i)=>({no:`${i+1}`,h:li.querySelector('b').textContent,html:`<p>${esc(li.querySelector('span').textContent)}</p>`}));
+const stop=document.querySelector('#stepsSrc .stopcard');
+if(stop)pages.push({no:'止',h:stop.querySelector('h3').textContent,html:[...stop.children].filter(c=>c.tagName!=='H3').map(c=>c.outerHTML).join('')});
+let pg=0;
+function page(i){pg=Math.max(0,Math.min(pages.length-1,i));const q=pages[pg];
+ $('pgNo').textContent=`${pg+1} / ${pages.length}`;
+ $('pgCard').innerHTML=`<div class="pg-n">${esc(q.no)}</div><h3>${esc(q.h)}</h3>${q.html}`;
+ $('pgDots').innerHTML=pages.map((_,k)=>`<button data-k="${k}" aria-label="${k+1}枚目" aria-current="${k===pg}"></button>`).join('');
+ $('pgPrev').disabled=pg===0;$('pgNext').disabled=pg===pages.length-1}
+$('pgPrev').onclick=()=>page(pg-1);$('pgNext').onclick=()=>page(pg+1);
+$('pgDots').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)page(+b.dataset.k)});
+page(0);
+/* quest: prev/next instead of the long chip list */
+const qbar=document.createElement('div');qbar.className='qbar';
+qbar.innerHTML='<button class="chip" id="qPrevA" aria-label="前の異常">‹</button><span id="qLbl"></span><button class="chip" id="qNextA" aria-label="次の異常">›</button>';
+$('quest').prepend(qbar);
+const qGo=d=>{const k=($('qlist').querySelector('[aria-selected=true]')?.dataset.q|0);$('qlist').children[(k+d+Q.length)%Q.length].click();qLabel()};
+function qLabel(){const k=($('qlist').querySelector('[aria-selected=true]')?.dataset.q|0);$('qLbl').innerHTML=`<b>${k+1} / ${Q.length}</b> ${esc(Q[k].title.split('：')[0])}${$('qlist').children[k]?.classList.contains('done')?' ✓':''}`}
+$('qPrevA').onclick=()=>qGo(-1);$('qNextA').onclick=()=>qGo(1);
+new MutationObserver(qLabel).observe($('qlist'),{childList:true,subtree:true,attributes:true});qLabel();
+/* inside view: fit one screen */
+const im=$('inMap'),stage=document.createElement('div');stage.className='istage';im.before(stage);stage.append(im);
+const ib=document.querySelector('#inside .ib');
+const ctl=document.createElement('div');ctl.className='ictl';
+ctl.append($('inPrev'),$('inC'),$('inD'),$('inNext'));ib.querySelector('.ibar').replaceWith(ctl);ib.querySelector('.inav').remove();
+$('inPrev').textContent='‹';$('inNext').textContent='›';$('inPrev').setAttribute('aria-label','前の部品');$('inNext').setAttribute('aria-label','次の部品');
+const part=$('inPart');part.insertAdjacentHTML('afterbegin','<div class="seg iseg" role="tablist"><button role="tab" data-ps="say" aria-selected="true">役目</button><button role="tab" data-ps="hoan" aria-selected="false">保安の見どころ</button></div>');
+part.querySelector('.iseg').addEventListener('click',e=>{const b=e.target.closest('button[data-ps]');if(!b)return;part.dataset.ps=b.dataset.ps;part.querySelectorAll('.iseg button').forEach(x=>x.setAttribute('aria-selected',x===b))});
+im.addEventListener('click',()=>{part.dataset.ps='say';part.querySelectorAll('.iseg button').forEach((x,k)=>x.setAttribute('aria-selected',k===0))});
+ib.querySelector('.ih p').textContent='番号を押すと部品の説明。実際の機種の配置とは違うイメージです。';
 }
 </script>
 </body>
