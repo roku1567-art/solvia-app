@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#065145">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="蓄電所の町">
+<title>蓄電所の町</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+
+:root{color-scheme:light dark;
+--bg:light-dark(#eef3ea,#0f1a17);--ink:light-dark(#18221d,#e8efe9);--mute:light-dark(#55635b,#9fb0a6);
+--board:light-dark(#7a5a3c,#3b2a1c);--g1:light-dark(#b9d6a8,#26402f);--g2:light-dark(#9cc28a,#1d3324);--g3:light-dark(#86ad74,#172a1e);
+--p1:light-dark(#e4e2dc,#3a3f41);--p2:light-dark(#cdcac2,#2c3133);--p3:light-dark(#b5b1a8,#222628);
+--w1:light-dark(#ffffff,#d9dee0);--w2:light-dark(#e3e6e8,#a9b1b5);--w3:light-dark(#c3c9cd,#7d878c);
+--d1:light-dark(#5b6470,#4a525c);--d2:light-dark(#434b55,#353c45);--d3:light-dark(#323840,#272c33);
+--road:light-dark(#40454f,#2a2e35);--b1:light-dark(#9a7653,#4a3524);--b2:light-dark(#7a5a3c,#3b2a1c);--b3:light-dark(#5e4329,#2c1f14);--s1:light-dark(#f07a64,#ff8f7a);--s2:light-dark(#d4563f,#e0644f);--s3:light-dark(#b24330,#b84e3d);--volt:#ffc400;--safe:light-dark(#e2553f,#ff7a63);--teal:light-dark(#1f8a78,#4fd1b8);
+--card:light-dark(#ffffff,#16241f);--line:light-dark(#d6ded3,#2b3c34);--glow:light-dark(#9fd3ff,#ffe27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+h1{font:900 clamp(30px,4.4vw,48px)/1.05 "Zen Maru Gothic",sans-serif;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 22px}
+.stat b{display:block;font:900 26px/1.1 "Zen Maru Gothic",sans-serif;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.stage{padding-top:0}
+.scene{padding-top:0}.scene figure{margin:0}.scene img{display:block;width:100%;max-height:340px;object-fit:cover;border-radius:18px;image-rendering:pixelated}.scene figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.town{position:relative;border-radius:18px;background:linear-gradient(light-dark(#d9ecf7,#0b1530),light-dark(#f4f8ef,#14231d));overflow:hidden}
+.town svg{display:block;width:100%;height:auto;max-height:72svh}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+.bar button,.chip{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar button:focus-visible,.chip:focus-visible,.pin:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.flowmsg{font-size:15px;color:var(--mute);margin-left:4px}
+.flowmsg b{color:var(--ink)}
+.pin{cursor:pointer}
+.pin circle{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.pin.seen circle{fill:var(--volt)}
+.pin text{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.bld{cursor:pointer}
+.bld:hover{filter:brightness(1.06)}
+.bld:focus{outline:none}
+.on .t{stroke:var(--volt);stroke-width:2.5}
+.lbl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.win{fill:light-dark(#9bb7c9,#ffe27a);opacity:light-dark(.8,.9)}
+h2{font:900 24px/1.2 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 14px;font-size:15px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.dist h3{font:700 17px/1.3 "Zen Maru Gothic",sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.dist h3 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list button{width:100%;text-align:left;display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:center;font:inherit;font-size:15px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer}
+.list button b{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:13px}
+.list button.seen b{background:var(--volt);border-color:var(--volt);color:#18221d}
+.list small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:0 max(3vw,12px) calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.shimg{margin:2px 0 12px;padding:10px;border-radius:14px;background:light-dark(#e8eee6,#22302a);text-align:center}.shimg{display:flex;gap:10px;justify-content:center}.shimg .cap{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}.shimg .cap img{width:100%}.shimg .cap span{font-size:13px;font-weight:700;color:var(--mute)}.shimg img{width:min(300px,78vw);min-width:0;flex:1 1 0;max-height:220px;object-fit:contain;image-rendering:pixelated}
+.sheet .in{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px 20px 16px 16px;box-shadow:0 -6px 30px rgb(0 0 0/.18);max-height:min(72svh,640px);overflow:auto;pointer-events:auto;padding:18px 20px 20px}
+.sh-top{display:flex;gap:12px;align-items:start;justify-content:space-between}
+.sh-top h2{font-size:24px}
+.real{color:var(--mute);font-size:14px;margin:0}
+.x{font:inherit;font-size:22px;line-height:1;border:0;background:var(--bg);color:var(--ink);border-radius:50%;width:44px;height:44px;flex:none;cursor:pointer}
+.say{font-size:16px;margin:10px 0 12px}
+.spec{width:100%;border-collapse:collapse;font-size:15px}
+.spec th{text-align:left;font-weight:500;color:var(--mute);padding:6px 10px 6px 0;width:42%;vertical-align:top;border-top:1px solid var(--line)}
+.spec td{padding:6px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.hoan{margin:14px 0 0;background:color-mix(in srgb,var(--safe) 10%,var(--card));border-left:4px solid var(--safe);border-radius:10px;padding:10px 14px}
+.hoan h4{margin:0 0 4px;font-size:15px;color:var(--safe)}
+.hoan ul{margin:0;padding-left:1.2em;font-size:15px}
+.src{font-size:13px;color:var(--mute);margin:12px 0 0}
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav button{flex:1}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.steps{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+.flowlist{list-style:none;margin:0;padding:0;counter-reset:st;display:grid;gap:8px}
+.flowlist li{counter-increment:st;display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.flowlist li::before{content:counter(st);grid-row:span 2;width:32px;height:32px;border-radius:50%;background:var(--volt);color:#18221d;font-weight:700;display:grid;place-items:center}
+.flowlist span{font-size:15px;color:var(--mute)}
+.stopcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.stopcard h3{font:700 18px/1.3 "Zen Maru Gothic",sans-serif;margin:0 0 6px}
+.stopcard p{margin:0 0 8px;font-size:15px}
+.qbtn{border-color:var(--safe)!important;color:var(--safe)!important}
+.bar .qbtn[aria-pressed=true]{background:var(--safe)!important;color:#fff!important}
+.quest{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.qlist{display:flex;flex-wrap:wrap;gap:6px}
+.qlist button{font:inherit;font-size:14px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.qlist button[aria-selected=true]{border-color:var(--ink);font-weight:700}
+.qlist button.done::after{content:" ✓";color:var(--teal)}
+.qscore{font-size:14px;color:var(--mute)}
+.alarm{background:color-mix(in srgb,var(--safe) 12%,var(--card));border:1px solid color-mix(in srgb,var(--safe) 45%,var(--card));border-radius:12px;padding:12px 14px}
+.alarm b{display:block;font-size:17px;color:var(--safe)}
+.alarm p{margin:4px 0 0;font-size:15px}
+.atime{float:right;font-size:13px;color:var(--mute)}
+.qq{font:700 18px/1.4 "Zen Maru Gothic",sans-serif;margin:16px 0 8px}
+.qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qopts button{font:inherit;font-size:15px;text-align:left;min-height:48px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.qopts button.ng{border-color:var(--safe);background:color-mix(in srgb,var(--safe) 10%,var(--bg))}
+.qopts button.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--bg))}
+.qfb{margin-top:12px;border-left:4px solid var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--card));border-radius:10px;padding:10px 14px;font-size:15px}
+.qfb.ng{border-left-color:var(--safe);background:color-mix(in srgb,var(--safe) 8%,var(--card))}
+.qfb b{display:block}
+.qfb button{margin-top:10px}
+.qnote{font-size:13px;color:var(--mute);margin:12px 0 0}
+.alarmsky .town{background:linear-gradient(light-dark(#f6d9d2,#2a0f12),light-dark(#f4f1ea,#14231d))}
+.hot .t{fill:var(--safe);animation:hot 1.2s ease-in-out infinite}
+@keyframes hot{50%{opacity:.45}}
+@media(max-width:600px){.qopts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}.town{border-radius:12px}.stat b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+:root{color-scheme:dark;
+--hq:#065145;--hq2:#0c4b40;--band:#0b2a36;--page:#081428;--navy:#0b1f5a;--card2:#0d3236;--cardline:#2c5a55;
+--mint:#7ce1b3;--yel:#e8bf36;--red:#d63a2e;--txt:#eef3f6;--sub:#a9bccb}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+.app{height:100dvh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.hd{background:var(--hq);border-bottom:2px solid #0a6a5a;padding:calc(env(safe-area-inset-top,0px) + 8px) max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.hd h1{font:800 21px/1.2 inherit;margin:0;letter-spacing:.02em;display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.hd h1 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hd h1 i{width:14px;height:14px;flex:none;background:repeating-linear-gradient(90deg,#d8efe6 0 3px,transparent 3px 5px),repeating-linear-gradient(0deg,#d8efe6 0 3px,transparent 3px 5px);background-blend-mode:multiply;opacity:.9}
+.chipb{font:700 14px/1 inherit;color:var(--txt);border:2px solid #9ad7c4;border-radius:10px;padding:8px 10px;background:rgb(0 0 0/.12);text-decoration:none;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center}
+.band2{background:var(--band);padding:8px max(14px,env(safe-area-inset-right,0px)) 8px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid #12404c}
+.band2 .stats{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline}
+.band2 .stat b{display:inline;font:800 20px/1.2 inherit;margin-right:6px;font-variant-numeric:tabular-nums}
+.band2 .stat span{font-size:12px;color:var(--sub)}
+#main{overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px max(12px,env(safe-area-inset-right,0px)) 18px max(12px,env(safe-area-inset-left,0px))}
+.pane{max-width:1100px;margin:0 auto;display:grid;gap:12px}
+.pane[hidden]{display:none}
+.panel{background:var(--navy);border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 2px #000;padding:14px 16px}
+.panel h2{font:800 18px/1.3 inherit;margin:0 0 4px;color:var(--txt)}
+.panel .lead{color:var(--sub);font-size:14px;margin:0 0 10px}
+.tile{background:var(--card2);border:2px solid var(--cardline);border-radius:12px;padding:12px 14px}
+.town{border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px;color-scheme:light}
+.town svg{max-height:62dvh}
+.scene{margin:0;border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px;overflow:hidden;position:relative}
+.scene img{display:block;width:100%;max-height:260px;object-fit:cover;image-rendering:pixelated}
+.scene figcaption{position:absolute;left:8px;bottom:8px;right:8px;font-size:12px;color:#fff;background:rgb(8 20 40/.72);border-radius:8px;padding:4px 8px;width:fit-content}
+.bar{margin:0}
+.bar button{background:var(--card2);border:2px solid var(--cardline);color:var(--txt);border-radius:12px;font-weight:700}
+.bar button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#1b1608}
+.flowmsg{color:var(--sub)}.flowmsg b{color:var(--yel)}
+.grid3{gap:12px}
+.dist{background:var(--card2);border:2px solid var(--cardline);border-radius:12px;padding:12px}
+.dist h3{color:var(--txt)}
+.list button{background:var(--navy);border:2px solid #2d4a8a;color:var(--txt);border-radius:10px}
+.list button b{border-color:var(--sub)}
+.list small{color:var(--sub)}
+.list button.seen b{background:var(--yel);border-color:var(--yel)}
+.note{color:var(--sub);margin:4px 0 0}
+.quest{margin:0;background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px}
+.qlist button{background:var(--card2);border:2px solid var(--cardline);color:var(--txt)}
+.qlist button[aria-selected=true]{border-color:var(--yel);color:var(--yel)}
+.qlist button.done::after{color:var(--mint)}
+.qscore{color:var(--sub)}
+.alarm{background:var(--red);border:2px solid #ff8a7d;color:#fff}
+.alarm b{color:#fff}.alarm .atime{color:#ffe1dc}
+.qopts button{background:var(--card2);border:2px solid var(--cardline);color:var(--txt)}
+.qopts button.ok{border-color:var(--mint);background:#11463a}
+.qopts button.ng{border-color:#ff8a7d;background:#4a1d22}
+.qfb{background:#0f3a33;border-left-color:var(--mint);color:var(--txt)}
+.qfb.ng{background:#3a1a1f;border-left-color:#ff8a7d}
+.qnote{color:var(--sub)}
+.chip{font:inherit;font-size:15px;font-weight:700;border:2px solid #fff;background:transparent;color:var(--txt);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.flowlist li{background:var(--card2);border:2px solid var(--cardline)}
+.flowlist span{color:var(--sub)}
+.flowlist li::before{background:var(--yel)}
+.stopcard{background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px}
+.stopcard .spec th{color:var(--sub);border-color:rgb(255 255 255/.18)}.stopcard .spec td{border-color:rgb(255 255 255/.18)}
+.hoan{background:#3a1a1f;border-left-color:#ff8a7d}.hoan h4{color:#ff9d90}
+/* detail sheet = SOLVIA style dialog */
+.sheet{position:fixed;inset:0;z-index:20;background:rgb(4 10 22/.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:calc(env(safe-area-inset-top,0px) + 12px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px));pointer-events:auto;display:flex;align-items:flex-start;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet .in{--card:#0b1f5a;--line:rgb(255 255 255/.18);--ink:#eef3f6;--mute:#a9bccb;--bg:#081428;width:100%;max-width:760px;max-height:100%;overflow:auto;background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px;padding:0 0 16px;color:var(--txt)}
+.sh-top{position:sticky;top:0;z-index:1;background:var(--navy);border-bottom:2px solid #fff;padding:14px 16px 12px;align-items:center}
+.sh-top h2{font:800 20px/1.3 inherit;margin:0}
+.real{color:var(--sub)}
+.x{border:3px solid var(--mint);border-radius:10px;background:transparent;color:#fff;width:52px;height:52px;font-size:26px}
+.sheet .in>*:not(.sh-top){margin-left:16px;margin-right:16px}
+.sheet .in>.spec{width:calc(100% - 32px)}
+.shimg{background:#e8eee6;border:2px solid #fff;margin-top:12px}
+.shimg .cap span{color:#24342d}
+.say{color:var(--txt)}
+.spec th{color:var(--sub)}
+.src{color:var(--sub)}
+/* bottom tab bar */
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0b2a36;border-top:2px solid #1d4d5b;padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar button{font:700 15px/1.2 inherit;color:#d9e6ec;background:transparent;border:0;border-right:1px solid #1d4d5b;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 10px;min-height:62px;cursor:pointer}
+.tabbar button:last-child{border-right:0}
+.tabbar button svg{width:34px;height:34px}
+.tabbar button[aria-current=page]{background:var(--hq2);color:#fff;box-shadow:inset 0 3px 0 var(--mint)}
+.tabbar button:focus-visible,.chip:focus-visible,.chipb:focus-visible,.x:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.alarmsky .town{background:linear-gradient(#f6d9d2,#f4f1ea)}
+@media(min-width:900px){.pane[data-pane=town]{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.pane[data-pane=town] .townslot{grid-row:span 2}}
+@media(orientation:landscape) and (max-height:500px){.band2{display:none}.town svg{max-height:70dvh}.tabbar button{min-height:48px;flex-direction:row;gap:8px}.tabbar button svg{width:24px;height:24px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="hd">
+  <h1><i aria-hidden="true"></i><span>蓄電所の町</span></h1>
+  <a class="chipb" href="../corporate/" aria-label="SOLVIAへ戻る">SOLVIA</a>
+</header>
+<div class="band2"><div class="stats">
+    <div class="stat"><b>18台</b><span>電池モジュール（4列：5・5・4・4段）</span></div>
+    <div class="stat"><b>約217kWh</b><span>12.06kWh × 18</span></div>
+    <div class="stat"><b id="seenN">0/20</b><span>見学した建物</span></div>
+  </div>
+</div>
+<main id="main">
+ <section class="pane" data-pane="town" aria-label="町">
+  <div class="townslot"><div class="town"><svg id="svg" role="img" aria-label="PCSの町と蓄電池の町のミニチュア"></svg></div>
+  </div>
+  <div class="bar" role="group" aria-label="電気の流れ">
+    <button id="bCharge" aria-pressed="false">充電の流れを見る</button>
+    <button id="bDis" aria-pressed="false">放電の流れを見る</button>
+        <span class="flowmsg" id="flowmsg">電気の粒が、どの建物を通るかが分かります。</span>
+  </div>
+  <figure class="scene"><img src="img/scene.jpg" alt="雨の日の蓄電所。引込柱、変圧器、PCS、EMS盤、蓄電池4列がフェンスの中に並んでいる"><figcaption>現場のイメージ（雨の日）。左から引込柱・変圧器・PCS・EMS盤・蓄電池4列。</figcaption></figure>
+ </section>
+ <section class="pane" data-pane="list" aria-label="建物" hidden>
+  <div class="panel"><h2>町の案内図</h2><p class="lead">番号は町のピンと同じです。黄色は見学済み。</p>
+  <div class="grid3" id="lists"></div>
+  <p class="note">配置は会社の配置図 Ver3.0（2026.08.08）をもとにしています。数字は取扱説明書、製品・蓄電池の仕様書、系統連系協議用技術資料、現地調整手順書、設置に関する検討用資料、出荷検査報告書、蓄電池ラベル、耐震計算書、U型ケーブル施工ガイド、出力制御の代表協議一覧、デジタルグリッド機器取扱説明書、HSQT2-500カタログ、通信機器の取扱説明書、デジタルグリッドの引渡し前確認依頼書・セットアップガイド、1号柱の標準設計、トランスの仕様書・展開接続図・外形図（来歴2）・チェック表・架台図、HSQT2-500設定値表から。「保安の見どころ」は阿部用のメモで、メーカーの指示ではありません。</p></div>
+ </section>
+ <section class="pane" data-pane="quest" aria-label="異常" hidden>
+  <div class="townslot"></div>
+  <div class="quest" id="quest">
+    <div class="qhead"><div class="qlist" id="qlist" role="tablist" aria-label="異常の問題"></div><span class="qscore" id="qscore"></span></div>
+    <div class="alarm"><span class="atime" id="qTime"></span><b id="qTitle"></b><p id="qMsg"></p></div>
+    <h3 class="qq" id="qQ"></h3>
+    <div class="qopts" id="qOpts"></div>
+    <div class="qfb" id="qFb" hidden></div>
+    <p class="qnote">練習用の例です。実際の対応は、保安規程・メーカーの手順・現場の状況に従ってください。町の建物をタップして答えることもできます。</p>
+  
+ </section>
+ <section class="pane" data-pane="steps" aria-label="手順" hidden>
+  <div class="panel"><h2>電源を入れる順番と、止まったときの戻し方</h2><p class="lead">低圧系統用地蓄電池 現地調整手順書（V1.0）より。設定はmySigenアプリで行います。</p>
+  <div class="steps">
+   <ol class="flowlist">
+    <li><b>配線の確認</b><span>手順書7章のチェックリストで、各機器の配線を確かめる。</span></li>
+    <li><b>PCSの交流ブレーカーを入れる</b><span>次に、DCDCコントローラーのスイッチを入れる（レバー横向き＝ON）。</span></li>
+    <li><b>通信の表示灯を待つ</b><span>PCSの通信の表示灯が青か緑になってから初期設定。系統用は総パネル容量を0にする。</span></li>
+    <li><b>リモートEMSモードにする</b><span>系統用蓄電所は、すべて他社のEMSから動かす。マスターPCSのIPとModbusを設定。</span></li>
+    <li><b>整定値を入れる</b><span>OVR・UVR・OFR・UFRは電力会社の回答資料どおり。新型能動式単独運転検出を有効にする。</span></li>
+    <li><b>SOCを決める</b><span>Sigenの推奨は充電停止95%・放電停止5%。デジタルグリッドは上限100%・下限5%を求めていて、電池に合わせて変えたら設定値を連絡する。</span></li>
+    <li><b>引渡し前の確認（デジタルグリッド）</b><span>最大出力で5分以上の充電と放電：1分ごとの平均が指示値±10%未満で、契約容量を超えない。SoC上限→下限→上限の1サイクルで、充電量・放電量が容量に見合う。エラーなし・非常停止解除・リモート制御モード有効・接続元IP許可。</span></li>
+   </ol>
+   <div class="stopcard">
+    <h3>系統の異常で止まったら</h3>
+    <p>アプリの「系統異常による自動復帰をマスクする」で、戻り方が変わります。</p>
+    <table class="spec"><tbody><tr><th>マスクしない</th><td>系統が戻ると、PCSは自動で復帰する</td></tr><tr><th>マスクする</th><td>系統が戻っても止まったまま。手動で復帰させる</td></tr></tbody></table>
+    <div class="hoan"><h4>保安の見どころ</h4><ul><li>どちらの設定かを現場ごとに記録しておく</li><li>手動で戻すときは、停止原因と安全を確かめてから（O&Mの兼務の判断と同じ考え方）</li></ul></div>
+   </div>
+  
+  </div>
+ </section>
+</main>
+<nav class="tabbar" aria-label="画面">
+  <button data-tab="town"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#bfd8d7" d="m2 8 9-4 10 4 9-4v23l-9 4-10-4-9 4z"/><path fill="#3c7782" d="m4 10 6-3v18l-6 3zm8-3 8 3v18l-8-3zm10 3 6-3v18l-6 3z"/><path fill="#85e5bd" d="M15 9h7v3h2v6h-3v5h-2v-5h-4v-3h-2v-4h2z"/><path fill="#173c4c" d="M17 12h4v4h-4z"/></svg>町</button>
+  <button data-tab="list"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect x="3" y="7" width="26" height="24" fill="#09202d"/><rect x="5" y="7" width="22" height="23" fill="#d0ded8"/><rect x="8" y="2" width="16" height="7" fill="#09202d"/><rect x="9" y="3" width="14" height="5" fill="#eaf1df"/><rect x="5" y="9" width="22" height="2" fill="#9aadae"/><rect x="23" y="10" width="4" height="20" fill="#94b0af"/><rect x="7" y="12" width="5" height="5" fill="#2978a1"/><rect x="15" y="12" width="5" height="5" fill="#2978a1"/><rect x="7" y="20" width="5" height="5" fill="#2978a1"/><rect x="15" y="20" width="5" height="10" fill="#142d3f"/><rect x="17" y="21" width="2" height="7" fill="#66c3cd"/><rect x="2" y="30" width="28" height="2" fill="#7de1b5"/><rect x="13" y="4" width="6" height="2" fill="#328e70"/></svg>建物</button>
+  <button data-tab="quest"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges"><rect x="3" y="6" width="26" height="23" fill="#09202d"/><rect x="5" y="4" width="22" height="3" fill="#d4e1de"/><rect x="5" y="8" width="22" height="19" fill="#a4b7bc"/><rect x="6" y="9" width="20" height="2" fill="#dde9df"/><rect x="7" y="13" width="13" height="12" fill="#142d3f"/><rect x="9" y="15" width="9" height="7" fill="#3b9ac1"/><rect x="10" y="16" width="3" height="5" fill="#8ad3d9"/><rect x="23" y="12" width="3" height="3" fill="#f6c75b"/><rect x="23" y="17" width="3" height="3" fill="#eb7850"/><rect x="23" y="22" width="3" height="3" fill="#2978a1"/><rect x="7" y="28" width="5" height="3" fill="#09202d"/><rect x="22" y="28" width="5" height="3" fill="#09202d"/></svg>異常</button>
+  <button data-tab="steps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#abc5d2" d="M7 5h4V2h10v3h4v25H7z"/><path fill="#193a50" d="M10 8h3V5h6v3h3v19H10z"/><path fill="#abc5d2" d="M13 12h6v2h-6zm0 5h6v2h-6zm0 5h6v2h-6z"/></svg>手順</button>
+</nav>
+</div>
+<div class="sheet" id="sheet" hidden><div class="in" role="dialog" aria-modal="false" aria-labelledby="shName">
+  <div class="sh-top"><div><h2 id="shName"></h2><p class="real" id="shReal"></p></div><button class="x" id="shX" aria-label="閉じる">×</button></div>
+  <figure class="shimg" id="shFig" hidden></figure>
+  <p class="say" id="shSay"></p>
+  <table class="spec"><tbody id="shSpec"></tbody></table>
+  <div class="hoan" id="shHoan"><h4>保安の見どころ</h4><ul id="shHoanL"></ul></div>
+  <p class="src" id="shSrc"></p>
+  <div class="nav"><button class="chip" id="shPrev">← 前の建物</button><button class="chip" id="shNext">次の建物 →</button></div>
+</div></div>
+
+
+<script>
+{
+const D={
+ grid:{name:'系統の出口',c:'var(--d1)'},
+ pcs:{name:'PCSの町（Sigen PV 100M1-HYB-JP）',c:'var(--w3)'},
+ bat:{name:'蓄電池の町（SigenStack）',c:'var(--teal)'}
+};
+const B=[
+ {id:'pole',d:'grid',name:'1号柱（電力会社の系統）',real:'引込柱（NAポール DH-7・地上高5830mm）',say:'電力会社の低圧の配電線から、この町へ電気が入ってくる柱。充電のときはここから入り、放電のときはここへ出ていきます。',spec:[['連系','低圧（系統側は単相3線式の例）'],['ダウントランスまで','30m未満（できるだけ近く）'],['柱の周り','空地内に工作物を置かない'],['標準設計の例（大崎）','カラーEポール 7.0m（地上5.5m・根入れ1.5m・外径113.4mm）'],['架線','CVT100sq、径間10m、支線3条（30°）'],['NAポール DH-7（日本ネットワークサポート）','鋼管 φ127×2.3mm（STK500）、全長7000mm・地上高5830mm・根入れ1170mm、50kg、設計荷重1150N（117kgf）'],['仕上げ','溶融亜鉛めっき63μm以上。地際の上下300mmに外面防食の塗装'],['アース穴','上部と下部（地中側）に片面ずつ'],['配線','外部配線（電線は柱の外を通す）'],['柱に付ける箱','995×815×225mm・53kg、地上1.0m'],['受電点のブレーカー','三菱 NV250-CV 3P 225A（OC付の漏電遮断器＝漏電・過負荷・短絡を切る）'],['図面の指定','OC付ELCB、225AF/225AT、中感度 100/200/500mA切替、時延型、逆接続できる型'],['型番の読み方','末尾の「JIEN」＝時延形。付いていない物は高速形（0.1秒以内に切れる）'],['逆接続','AC240V以下だけ可。ここは210Vなので、蓄電池の行き帰りの電気を通してよい'],['本体','3極 105×165×92mm、端子はM8、前面に感度電流と動作時間の切換、テストボタン、漏電表示ボタン'],['太いケーブルの受け','河村電器 拡張バー CUR225（AC600V、150mm²まで（最大200）、一次M10・二次M8、絶縁バリア2個つき）'],['計算の結果','曲げ 2.35 ≦ 5.14kN·m、基礎安全率 3.55 ≧ 2.0、風速36m/sで合格']],hoan:['責任分界点が図面と現地で一致しているか','NAポール（鋼管）は地際がいちばんさびる。防食塗装（地際±300mm）のはがれ、めっきの白さび・赤さび','柱のアースが上下のアース穴に確実に付いているか','柱の傾き、根元の土のえぐれ（根入れ1.5mが前提）','支線3条の緩み・さび、アンカーの浮き。設計の荷重は支線が受けている','停電・復電のときのPCSの動き（自動復帰か手動復帰か）を知っておく','漏電ブレーカーの型番の末尾に「JIEN」があるか（高速形だと図面と違う）','感度電流と動作時間の切換が、決めた値になっているか（工場出荷のままにしない）','月次・年次でテストボタンを押して切れるか確認','逆接続で使っているので、どちらの端子にも電気が来ている。ブレーカーを切っても反対側が生きていることがある','CUR225は河村電器のブレーカー用（ZR223・NB223Eなど）。三菱に付けたときに銅バーが斜めになっていないか、ブレーカーのケースにひびがないか','端子の絶縁バリア・カバーが付いているか'],src:'配置図 Ver3.0（2026.08.08）、効率の検討資料、NAポール DH-7 仕様書（日本ネットワークサポート 03-60160）、引込柱 品種一覧表、三菱 NV250-CV 外形寸法図 LN806A570、NV250-CV JIEN 商品仕様、河村電器 CUR225 図面'},
+ {id:'panel',d:'grid',name:'電気の帳場',real:'電灯動力盤・電力量計（動力・電灯）',say:'この町が使う電気と、出し入れした電気を数える帳場。PCSや照明、通信機器の電源もここから取ります。',spec:[['電力量計','動力・電灯の2つ'],['PCSの待機電力','停止中は系統から（4〜7W）'],['ゼロ出力のとき','電池から供給']],hoan:['盤内の端子の緩み・熱、絶縁抵抗','盤の前の点検スペース（前面1m以上が目安）'],src:'配置図 Ver3.0、効率の検討資料'},
+ {id:'ems',d:'grid',name:'指令センター',real:'EMS（デジタルグリッド型／テンサー・オナンバ型の2通り）',say:'クラウドから届く「充電して」「放電して」をPCSに伝える場所。現場によって、デジタルグリッドのゲートウェイ型と、テンサー（オナンバ「Univers 低圧Storage M&C」）型の2通りがあります。',spec:[['ゲートウェイ','ARMの小型PC、12V（ACアダプタ）、0〜60℃、防水なし'],['つなぐのは2か所だけ','電源と、LAN（ハブ→ETH1）'],['回線','有線のインターネット、PPPoE、動的グローバルIP、10Mbps以上'],['ルーター','YAMAHA RTX840'],['計測の値の道','HSQT2-500 →（Modbus RTU 9600bps・Even）→ SI-485MB → LAN'],['取引メーターの道','パルス（50,000パルス/kWh）→ LA-8P-P（DI1＝売電・放電、DI3＝買電・充電）→ LAN'],['ハブ','FL SWITCH 1105N（電源 HWS15A-24/A）'],['クラウド（DGP）の仕事','計画の提出（広域機関）、実績の取得（送配電）、JEPX・需給調整市場への入札、簡易指令システムからの指示'],['電源','AC100Vのコンセント（UPSは望ましいが必須ではない）。プラグは接地極付き3極、2P変換プラグは付いていない'],['通信機器の固定','日東工業 BP23（マウントブラケット）。許容荷重 1TA 9.8N・2T 29N・3T 59N（約6kgまで）'],['箱','EMS用 BCPK506025S、NTT用 BCPK405020S（タカチの屋外ボックス）'],['LTEルーター','サン電子 SE220：SIM2枚で2キャリア、−20〜70℃、WANハートビート・定期再起動つき'],['機器の使える温度','ゲートウェイ 0〜60℃、RTX840 0〜50℃、SI-485MBのACアダプタ 0〜40℃'],['── テンサー型 ──','オナンバ「Univers 低圧Storage M&C」（クラウドはEnOS）'],['テンサー型のEMS盤','鶴田の変圧器の中、木板の上にまとめて取付け'],['データロガー','EGC Lite（HPU Lite）：DC9〜24V・5W、−10〜60℃'],['盤の中身','DC24V電源 UNO-PS、スイッチングハブ、LAN用SPD、キャパシタUPS QUINT4-CAP、AC100V用SPD LP-SW2'],['オプション','ioLogik E1242（接点の入出力）、RS485用SPD ARC200TB-SI、RTX840'],['停電したとき','停電の検出信号から3分以内にシャットダウン（キャパシタUPSでつなぐ）'],['見張り','0.5〜30秒ごとに計測。異常はメールで通知']],hoan:['ゲートウェイのランプ：SYS（赤）点滅＝電源あり。LED1（緑）点灯＝ネットOK、点滅＝ネットにつながらない、消灯＝ソフト未起動か故障（2025年以前の出荷品は消灯でも正常の場合あり）','ACアダプタを抜き差しするときは10秒以上あける','コンセントが3極（アース付き）か。2Pしかないのに変換プラグで差していないか','ブラケットに載せた機器が許容荷重（BP23-3Tで59N≒6kg）を超えていないか、押え金具の緩み','LANはETH1に。ETH2では通信できない','RTX840のSTATUSランプが橙＝メイン回線が使えない状態','いちばん暑さに弱いのはSI-485MBのACアダプタ（40℃まで）。夏の箱の中の温度を一度測っておく','RTX840の電源コードは抜け防止金具で固定。電源を切るときはPOWERスイッチをSTANDBYにしてから','箱の中の熱と結露。本体とACアダプタは45〜60℃になる','停電・復電のあと、ゲートウェイとルーターが自動で立ち上がったか','取引メーターのパルスケーブルは送配電事業者の施工。触らない','ネット回線が切れたときにPCSがどう動くか（通信中断で停止する設定にできる）','テンサー型：EMS盤は変圧器の中。変圧器を開けるときはロガーやUPSの配線を引っかけない','テンサー型：盤の機器も−10〜60℃。変圧器の中は夏に熱がこもる','テンサー型：停電すると3分以内にロガーが自分で止まる。復電後に立ち上がったかを確認','テンサー型の展開接続図は「第三者開示不可」。コピーを人に渡さない'],src:'デジタルグリッド機器取扱説明書（2025/09/18版）、GWデバイス セットアップガイド（2026年3月 2.0）、系統用蓄電池用制御デバイスのご紹介、SI-485MB取扱説明書、RTX840取扱説明書、SE220取扱説明書、BCPK外形図、現地調整手順書 3.1〜3.3、オナンバ 低圧Storage M&C 納入仕様書、展開接続図 KZ10113、EGC Lite/HPU Lite・EnOSデータシート'},
+ {id:'tr',d:'grid',name:'変圧器の門',real:'ダウントランス 鶴田電機 BESL-50K（50kVA・屋外キュービクル式・ブレーカBOXつき）',say:'PCSの三相3線（440Vなど）を、低圧の系統に合う形に変える門。低圧の系統用蓄電所では必ず必要です。',spec:[['変換の効率','97.4%（資料の例）'],['大きさ','810×710×935mm'],['離隔','操作面1000・側面600・背面200mm'],['外箱','鋼板2.3mm、自然換気（換気口に金網）、外に出ている機器なし'],['消防のチェック表','消防予第206号のキュービクル式変電設備に適合（T5E-26438）'],['PCSの架台','RS73/81-50K-BT：トランスの上にPCS、高さ約2.6m、上に遮光板'],['電圧','系統側 210V 三相3線 ⇔ PCS側 440V 三相4線'],['つくり','乾式自冷・H種、約385kg、IP44、重耐塩、混触防止板つき'],['雷対策','サージ移行率 −40dB以上（10kVインパルス）'],['ブレーカー','MCCB1 200AT（系統側）、MCCB2 100AT（PCS側）'],['中の計測','CT CW-15L 200/5A ×2 と HSQT2-500-1B（横の箱 OP25-57BA）'],['アルミケーブルの端子','バイメタル端子（150mm²・M10）＋拡張端子台 DF-300N']],hoan:['異音・異臭・過熱','外箱の接地、絶縁抵抗','操作面の前をふさがない','換気口の金網のふさがり。直径10mmの棒が入る穴やすき間がないか（小動物の侵入）','架台のボルトの緩み、遮光板のがたつき','CTの向き：来歴2（2026/09/24）で「系統側＝K、PCS側＝L」に変更。来歴1の図面で作られた物は、現地で向きを確認','鍵はNo.200（日東工業のN200キーは挿さらないロットがある）','アルミケーブルの端子（バイメタル端子）の緩み・変色。アルミと銅のつなぎ目は熱を持ちやすい'],src:'系統連系協議用技術資料 1、配置図 Ver3.0、効率の検討資料'},
+ {id:'meter',d:'grid',name:'見張りメーター',real:'高速マルチトランスデューサ HSQT2-500（第一エレクトロニクス）',say:'系統との出入りの電圧・電流・電力・周波数を測って、指令センターに知らせるメーター。最速30msで測れるので、需給調整（一次調整力）にも使えます。',spec:[['入力','三相3線（2VT2CT）など、設定で切り替え。440Vは直接つなげる'],['CT','5A・1A（例：1次300A）'],['周波数の範囲','50Hzの地域は45〜55Hzに設定（60Hzなら55〜65Hz）'],['精度','電圧・周波数0.2、電力0.3（5A定格）'],['出力','Modbus RTU（RS485）、アナログ10点、パルス2点'],['向き','充電（蓄電池へ）＝プラス、放電（蓄電池から）＝マイナス'],['この現場の設定','三相3線・200V直接入力（VTなし）・CT 200/5A'],['CTのつなぎ方','K端子＝電力会社側、L端子＝蓄電池（PCS）側'],['定格の目安','49.5kW・約160A、表示は−60〜＋60kW'],['通信','Modbusアドレス1（SI-485MBが親）'],['置き場所','トランスのブレーカBOXの横の箱 OP25-57BA（IP44）'],['電源と通信線','補助電源は単相100V（CP10 15AT）、RS485はシールド線 KNPEV-SB'],['誤配線の確認','前面に電圧・電流の位相角が出る']],hoan:['CTの向きと相。逆だと、充電と放電が逆に見えて制御が狂う','CTのK・Lが設定表どおりか（K＝電力会社側）','DGの約束：放電はマイナス、充電はプラスに見えること。試運転で逆なら、各相のk・l端子の左右を入れ替える（デジタルグリッドの依頼）','表示の電力が、PCSの運転と同じ向き・同じくらいか','活線作業はしない（メーカーの注意）','自家消費の案件では、Sigen Sensor（TP-CT5）を使う場合もある'],src:'HSQT2-500カタログ・取扱説明書、HSQT2-500設定値表（2026/09/16・1B）、デジタルグリッド機器取扱説明書'},
+ {id:'gate',d:'pcs',name:'連系の関所',real:'系統連系保護（OVR・UVR・OFR・UFR・単独運転検出）',say:'系統がおかしいときに門を閉めてPCSを切り離す関所。整定値は、電力会社の回答資料に従って設定します。',spec:[['過電圧 OVR（440V系）','484〜528V／初期506V'],['不足電圧 UVR（440V系）','352〜396V／初期352V'],['周波数上昇 OFR（50Hz）','50.5〜51.5Hz／初期51.5Hz'],['周波数低下 UFR（50Hz）','47.5〜49.5Hz／初期47.5Hz'],['時限','0.5〜2.0秒／初期1.0秒'],['単独運転（受動）','電圧位相跳躍 3〜15°／初期6°'],['単独運転（能動）','低圧系統用は新型能動式が必要'],['能動式の方式','スリップモード周波数シフト（周波数の異常で検出、0.5〜1.0秒）'],['電圧上昇抑制機能','あり'],['外部OFF信号','OVGR・RPRの接点を入力できる'],['出力制御','PCSに内蔵。この型式で代表協議が完了済み'],['テンサー型の出力制御','オナンバ EGC-001UNV（出力制御ユニット）が電力会社サーバから固定／更新スケジュールを受け取りPCSへ指令'],['通信が切れたら','PCS側の通信断検出で出力停止 → 通信が戻ると自動で復帰'],['スケジュールが尽きたら','固定スケジュールが切れると0%指令（PCS停止）'],['契約容量','パネルkWとPCS kWの小さい方。変更はオナンバ管理者だけ（EnOSにログイン）'],['FCR試験（2026/07/23）','Sigen PV 100M1-HYB-JP＋EGC-001UNV＋FCR-001UNV、JETGT0004-1-2.1で通信遮断試験を含め全項目OK']],hoan:['整定値が電力会社の回答資料と同じか（初期値のままにしない）','出力制御のスケジュールを受け取れているか（通信が切れると守れない）','系統異常で止まったあと、自動復帰か手動復帰か（アプリの「自動復帰をマスク」の設定）','新型能動式単独運転検出が有効になっているか','テンサー型：EGC-001UNVの時計用電池が切れると起動時のチェックでエラーになり、出力制御が始まらない','テンサー型：PCSが止まっていたら、まず出力制御ユニットとの通信（ランプ・LAN）を確認。故障ではなく通信断で止まっていることがある'],src:'系統連系協議用技術資料 4・6.2、現地調整手順書 4.1〜4.3、系統連系申込書の見本（様式3の3）、出力制御機能付PCS 代表協議完了一覧、EGC-001UNV仕様書、FCR試験成績書（2026/07/23）'},
+ {id:'inv',d:'pcs',name:'変換工場',real:'インバータ（DC/AC 変換・非絶縁型）',say:'電池の直流と系統の交流を行き来させる、町の中心の工場。トランス架台の上に載せます。',spec:[['定格出力','100kW（最大皮相電力 112kVA）'],['この現場の出力','49.5kW（低圧連系なので50kW未満に抑える）'],['最大変換効率','98.8%'],['出力','三相3線 380/420/440/480V'],['力率','0.8進み〜0.8遅れ'],['大きさ・重さ','1020×668×338mm・100kg'],['設置の高さ','GLから600〜1200mm'],['離隔','側面400・上部500・下部750mm']],hoan:['異音・異臭・発熱、端子の緩み','背面は排熱。蓄電池側に向けるなら金属板が必須','絶縁抵抗の出荷値：PV–筐体・Pack–筐体 1000V・1MΩ以上、AC–筐体 500V・1MΩ以上'],src:'取扱説明書 p12–14、配置図 Ver3.0、出荷検査報告書'},
+ {id:'tower',d:'pcs',name:'見張り塔',real:'PCSの保護機能',say:'漏電・アーク・雷・温度などを24時間見張り、危ないときは止める塔です。',spec:[['見張る物','絶縁監視、漏れ電流（RCD）、AFCI'],['交流','過電流・過電圧・短絡、サージ'],['直流','過電圧・不足電圧、逆接続、サージ'],['そのほか','温度異常、通信中断（停止にする設定ができる）、PID防止']],hoan:['警報が出たら、原因を確認してから復旧（誰が判断するか決めておく）','警報が担当者に届く経路か（内規の警報伝達体制）'],src:'取扱説明書 p13、系統連系協議用技術資料 6'},
+ {id:'bridge',d:'pcs',name:'直流の跳ね橋',real:'DCスイッチ・蓄電池DC端子 BAT+/BAT−',say:'直流の道の出入口の橋。上げると直流を切り離せます。',spec:[['電池側の電圧','550〜1100V'],['電池側の最大電流','180A（最大入出力 125kW）'],['PCSと蓄電池の距離','500mm以上〜40m未満（できるだけ近く）']],hoan:['直流750Vを超える部分は、安衛則では高圧扱い（高圧の特別教育）','切っても電池側に電圧が残る。作業前に検電'],src:'取扱説明書 p11–12、配置図 Ver3.0'},
+ {id:'fan',d:'pcs',name:'換気塔',real:'冷却ファン（強制空冷）',say:'工場の熱を外へ出す塔。止まると出力を下げたり停止したりします。',spec:[['使える温度','−30〜60℃'],['防水防塵','IP66'],['騒音','≦65dB']],hoan:['吸気・排気口のふさがり、ほこり、鳥の巣','運転中のファンに指や工具を入れない'],src:'取扱説明書 p14・p87'},
+ {id:'radio',d:'pcs',name:'通信局',real:'PCSの通信端子・4G CommMod・アンテナ',say:'PCSの中の通信の窓口。EMS・ほかのPCS・蓄電池・クラウドとつながります。',spec:[['有線','RJ45 1・2（EMS・PCS間）、RJ45 3（蓄電池）、RS485'],['無線','WLAN、4G、ANTアンテナ'],['表示灯','初期設定は通信の表示灯が青か緑になってから'],['プロトコル','Modbus V2.5']],hoan:['この通信が警報や指令を運んでいるか（運んでいれば通信の復旧は保安に入る）','通信が切れても現地の保護は単独で働くか'],src:'取扱説明書 p11、現地調整手順書 2.2、通信協議ガイド'},
+ {id:'pv',d:'pcs',name:'太陽光の入口（空き地）',real:'DC入力端子 PV1〜PV16',say:'太陽光を併設するときの入口。系統用蓄電所では使わず、総パネル容量は0で設定します。',spec:[['最大入力電圧','1100V'],['MPPT','8回路・160〜1000V']],hoan:['使わない端子のふたが閉まっているか'],src:'取扱説明書 p11–12、現地調整手順書 2.2'},
+ {id:'bc',d:'bat',name:'町役場',real:'SigenStack BC（DCDCコントローラー）',say:'電池の電圧をPCSに合わせ、充放電を指示する役場。1システムに1台で、PCS側の列のいちばん上に置きます。',spec:[['電圧','550〜1100V'],['最大電流','180A'],['DC/DC 変換','99.5%'],['スイッチ','レバー下向き＝開放（OFF）、横向き＝投入（ON）'],['重さ・高さ','60kg・248mm'],['運転中の電力','100W']],hoan:['電源を入れる順番：PCSの交流ブレーカー → DCDCのスイッチ','レバーの向きで入・切を確認'],src:'現地調整手順書 2.1、取扱説明書 2.2.4、配置図 Ver3.0'},
+ {id:'mod',d:'bat',name:'電池マンション',real:'SigenStack BAT 12.0（電池モジュール）',say:'1階が1モジュール。中に314Ahのセルが12部屋。この現場は4列（5・5・4・4段）で18台。',spec:[['電池','リン酸鉄リチウム（LiFePO4）'],['容量','12.06kWh／台（314Ah×12セル）'],['定格電流','157A（最大1C）'],['寿命','10000サイクル'],['重さ・高さ','105kg・300mm／台'],['SOCの推奨','充電停止95%・放電停止5%'],['蓄電所の容量・出力の数え方','蓄電池の合計で判断（資料）'],['電解液（消防資料）','液体 0.24〜0.72L／台'],['銘板（ラベル）','定格電圧 38.4V、IP66、770×300×363mm'],['この現場の合計','18台 × 12.06kWh ＝ 約217kWh']],hoan:['外観（ふくらみ、液漏れ、におい）、温度（−20〜55℃）','SOCの設定が運用と合っているか','各段の銘板が読めるか。型番・容量・台数が、消防の届出や保安規程の書類と合っているか'],src:'取扱説明書 p18–19、現地調整手順書 4.4、消防向けメーカー資料、BAT12.0ラベル部 2.1.1'},
+ {id:'base',d:'bat',name:'土台',real:'SigenStack Base MAIN／SUB',say:'マンションを支える土台。BCが載る列がメイン、ほかはサブ。積雪に合わせて基礎を高くします。',spec:[['大きさ','768×363×195mm'],['列と列の間','450mm'],['基礎の高さ','積雪0〜50cmで300mm、50〜70cmで300〜400mm'],['耐震','5段・6段とも設計用水平震度2.0まで合格（資料）'],['耐震（4段・DCDCあり）','520kg、M10×4本（コーンナット式）、水平震度1.0で合格'],['アンカー','穴 φ14mm・深さ170mm、埋込135mm、スラブ150mm以上（Fc24）'],['締め付け','土台どうし M10 20N·m、カバー M5 4.5N·m']],hoan:['アンカーの緩み・さび','雪で吸排気口が埋まらないか','基礎の厚さが150mm以上あるか（耐震計算の前提）','土台のカバーが外れていないか（中をU型ケーブルが通る）'],src:'配置図 Ver3.0、設置に関する検討用資料 p11、耐震計算書 4段1列DCDC 1.0、ベース設置クイックガイド'},
+ {id:'fire',d:'bat',name:'消防署',real:'火災抑制システム',say:'煙を見つけ、エアロゾルで火を抑え、ガスを外に出す仕組み。',spec:[['仕組み','エアロゾル、煙センサー、排気'],['試験・規格','UL 9540A、JIS C8715-2、IEC 62619']],hoan:['煙センサーと排気口のふさがり','消防の届出の技術資料'],src:'取扱説明書 2.2.2、p18'},
+ {id:'sig',d:'bat',name:'信号機',real:'蓄電池・DCDCコントローラーの表示灯',say:'電池の状態を光で知らせる信号機です。',spec:[['消灯','休止'],['点灯','待機'],['ゆっくり点滅','充電中・放電中'],['異常','通信異常、システム故障']],hoan:['色の組み合わせは取扱説明書 4.2.2・手順書 2.1の表で確認','月次点検で必ず見る'],src:'取扱説明書 4.2.2、現地調整手順書 2.1'},
+ {id:'cool',d:'bat',name:'風の通り道',real:'蓄電池の冷却（強制空冷）',say:'電池の温度を保つ風の道。寒いときは加熱機能もあります。',spec:[['使える温度','−20〜55℃'],['騒音','70dB未満'],['防水防塵','IP66']],hoan:['吸排気のふさがり、ほこり、雪','真夏・真冬の温度の記録'],src:'取扱説明書 p18、10.1.7'},
+ {id:'cable',d:'bat',name:'直流の大通り',real:'蓄電池–PCS間のDCケーブル・通信線',say:'役場と変換工場をつなぐ道。電力のケーブル（4m付属）と通信のケーブルが並んで走ります。',spec:[['電力','BAT+／BAT−（550〜1100V・最大180A）'],['通信','RJ45 3（蓄電池とPCS間）'],['付属のケーブル','4m'],['列と列のつなぎ','U型ケーブルセット（土台の中を通す）'],['U型ケーブルの中身','B+、B−、接地、BAL（バランス）、COM（通信）を左右（_L／_R）でつなぐ'],['接地線の締め付け','M8 8〜10N·m']],hoan:['被覆の傷、端子の締め付け、熱','列どうしのつなぎは土台のカバーの中。点検でカバーを外したら、M5 4.5N·mで戻す','接地線（M8）の緩み。列ごとに接地がつながっているか'],src:'設置に関する検討用資料 p1、取扱説明書 p11、2列配置 低圧用U型ケーブルセット施工ガイド p2'},
+ {id:'fence',d:'bat',name:'町の柵',real:'フェンス・標識',say:'関係者以外が入らないようにする柵。電気設備の技術基準で求められる物です。住宅が近い現場では、柵の代わりに背の高い防音壁で四方を囲むこともあります。',spec:[['本体からの距離','800mm（社内推奨）'],['住宅からの距離','30m以内（配置図のメモ）'],['車のスペース','軽トラが止められる約28㎡'],['── 防音壁（田村市常葉町山根の計画例）──','音源の四方を完全に囲む自立式'],['高さ・形','垂直3.0m＋上部1.0mを内側に25°折り曲げ（有効高さ約3.94m）'],['壁の中身','亜鉛めっき鋼板0.8mm＋グラスウール60mm＋鋼板0.8mm、2.5m×0.5mのパネルを8枚積み（1枚27kg）'],['支柱と基礎','H形鋼125×125を2.5mおき、羽根付き鋼管杭φ89・根入れ2.5m、上に連続コンクリート基礎（幅・高さ500mm）'],['設計の荷重','風速30m/s、積雪90cm（地盤はN値5と仮定、地盤調査はまだ）'],['音の予測','壁なし52〜55dB → 壁あり35〜40dB（夜間の基準45dB）'],['壁と電池の距離','近い所で0.8m（東側）']],hoan:['柵の破れ、扉の施錠、標識が出ているか','柵の修理や確認は保安に入る','防音壁で四方を囲むと熱がこもる。PCSのファンと電池の冷却風の出口が壁でふさがれていないか、夏の壁の内側の温度','壁と機器のすき間で点検・操作ができるか（PCS・盤の前、変圧器の操作面の前1000mm）。出入口と鍵','壁ぎわの吹きだまり。3〜4mの壁の内側に雪がたまり、機器や出入口が埋まらないか','台風・大雪のあと、支柱の傾き、パネルの外れ・ボルトの緩み','パネルは鋼板。壁も接地されているか','（他社の施工例より）鋼管柱の現場は、根元のさび・土に埋まる部分の腐食と、柱に沿って下ろす配管（PF管）の固定バンドの緩みも見る'],src:'配置図 Ver3.0、電気設備の技術基準、防音壁構造計算書・騒音シミュレーション報告書（田村市常葉町山根、2026/08/05）、他社の施工写真（参考）'}
+];
+const idx=Object.fromEntries(B.map((b,i)=>[b.id,i]));
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('sigenTownSeen')||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sigenTownSeen',JSON.stringify([...seen]))}catch(e){}};
+
+/* isometric helpers */
+const TW=60,TH=30;
+const P=(x,y,z=0)=>[(x-y)*TW/2,(x+y)*TH/2-z*TH];
+const pts=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+const box=(x,y,w,d,h,m,z=0)=>{
+ const t=[P(x,y,z+h),P(x+w,y,z+h),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+ const r=[P(x+w,y,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x+w,y,z+h)];
+ const l=[P(x,y+d,z),P(x+w,y+d,z),P(x+w,y+d,z+h),P(x,y+d,z+h)];
+ return `<polygon class="l" points="${pts(l)}" fill="var(--${m}2)"/><polygon class="r" points="${pts(r)}" fill="var(--${m}3)"/><polygon class="t" points="${pts(t)}" fill="var(--${m}1)"/>`;
+};
+const flat=(x,y,w,d,fill,z=0)=>`<polygon points="${pts([P(x,y,z),P(x+w,y,z),P(x+w,y+d,z),P(x,y+d,z)])}" fill="${fill}"/>`;
+const wins=(x,y,w,d,z,n)=>{let s='';for(let i=0;i<n;i++){const a=x+(i+.5)*w/n-.12;s+=`<polygon class="win" points="${pts([P(a,y+d,z+.2),P(a+.24,y+d,z+.2),P(a+.24,y+d,z+.5),P(a,y+d,z+.5)])}"/>`}return s};
+
+/* scene: each piece = [id, sortKey, svg, pin(x,y,z)] */
+const S=[];
+const add=(id,k,g,pin)=>S.push({id,k,g,pin});
+// grid exit
+add('pole',-6,box(-4.2,1.2,.25,.25,4,'d')+box(-4.9,1.2,1.6,.12,.12,'d',3.7),[-4.1,1.3,4.4]);
+add('panel',-5,box(-5,2.3,.8,.3,1.4,'w')+box(-4.9,2.6,.25,.02,.5,'d',.6),[-4.6,2.45,1.8]);
+add('ems',-0.5,box(-4.6,4.7,.6,.35,1.1,'p')+box(-4.35,4.8,.06,.06,.7,'d',1.1),[-4.3,4.9,2.2]);
+add('tr',-3,box(-3.6,2.6,1.1,.9,1.1,'p')+box(-3.45,2.75,.15,.15,.45,'d',1.1)+box(-3.05,2.75,.15,.15,.45,'d',1.1),[-3,3,1.9]);
+add('meter',-2,box(-1.6,4.6,.5,.4,.9,'w'),[-1.35,4.8,1.3]);
+// PCS district
+add('gate',1,box(0,4.2,.3,1.4,1.4,'d')+box(.3,4.2,.9,.25,1,'w')+box(.3,5.35,.9,.25,1,'w'),[.6,4.9,1.9]);
+add('pv',8,box(2,5.3,1.5,.7,.06,'g')+box(3.9,5.3,1.5,.7,.06,'g'),[2.7,5.6,.4]);
+add('inv',4,box(1.8,2,2.4,1.6,1.7,'w')+wins(1.8,2,2.4,1.6,0,4)+box(2,2.2,2,.2,.15,'d',1.7),[3,2.8,2.4]);
+add('fan',3,box(2.2,1,.55,.55,2.3,'w')+box(3.1,1,.55,.55,2,'w')+box(2.2,1,.55,.55,.1,'d',2.3)+box(3.1,1,.55,.55,.1,'d',2),[2.9,1.3,3]);
+add('tower',2.5,box(.6,2.4,.6,.6,3,'p')+box(.45,2.25,.9,.9,.5,'w',3),[.9,2.7,4]);
+add('radio',5,box(4.6,.6,.9,.9,.8,'w')+box(5,.95,.12,.12,3.2,'d',.8)+box(4.85,.8,.42,.42,.12,'d',3.4),[5.05,1,4.2]);
+add('bridge',6.5,box(4.6,3.2,.9,.5,.5,'d')+box(4.6,3.2,.9,.12,.5,'w',.5),[5,3.5,1.4]);
+// battery district: 4 stacks (4,4,5,5). BC on the PCS-side stack
+add('cable',7,'',[6.6,4.8,.15]);
+const racks=[[8.2,.8,4],[8.2,1.85,4],[8.2,2.9,5],[8.2,3.95,5]];
+racks.forEach(([x,y,n],r)=>{
+ let g=`<g class="bld" data-id="base">${box(x,y,1.25,.6,.32,'d')}</g>`;
+ for(let f=0;f<n;f++)g+=`<g class="bld" data-id="mod">${box(x,y,1.25,.6,.45,'w',.32+f*.47)}</g>`;
+ g+=r===3?`<g class="bld" data-id="bc">${box(x,y,1.25,.6,.4,'p',.32+n*.47)}</g>`:box(x,y,1.25,.6,.08,'d',.32+n*.47);
+ add('_rack'+r,9+y*.1,g,null);
+});
+add('fire',8,box(10.6,.6,1.1,1,1.1,'w')+box(10.6,.6,1.1,.15,.35,'s',1.1)+box(11,.4,.3,.3,.9,'d',0),[11.1,1.1,2]);
+add('sig',9.5,box(10.4,3.3,.12,.12,2,'d')+box(10.3,3.25,.32,.22,.7,'d',1.8),[10.45,3.3,3.2]);
+add('cool',12,box(11,4.6,1,.8,.6,'p')+box(11.1,4.7,.8,.6,.06,'d',.6),[11.5,5,1.2]);
+{let f='';for(let i=0;i<=10;i++)f+=box(7.7+i*.48,6.05,.06,.06,.8,'d');for(let i=0;i<=12;i++)f+=box(12.55,-.1+i*.5,.06,.06,.8,'d');f+=box(7.7,6.05,4.9,.03,.05,'d',.7)+box(12.55,-.1,.03,6.2,.05,'d',.7);add('fence',20,f,[12.6,3.8,1.1]);}
+const pinX={bc:[8.85,4.25,.32+5*.47+.6],mod:[8.85,3.2,2],base:[8.85,4.6,.3]};
+const svg=document.getElementById('svg');
+function draw(){
+ let g='';
+ // board and ground
+ g+=box(-5.4,-.6,19,7.4,.5,'b',-.55);
+ g+=flat(-5.4,-.6,19,7.4,'var(--g2)',-.05);
+ g+=box(-.4,-.2,6.6,6.4,.12,'p',-.05);g+=box(7.6,-.2,5.1,6.4,.12,'g',-.05);
+ // roads
+ g+=flat(-5,5.95,5,.5,'var(--road)',.02);
+ let rd=flat(1.2,4.55,6.2,.5,'var(--road)',.08)+flat(7.4,.6,.5,4.45,'var(--road)',.08);
+ for(let i=0;i<6;i++)rd+=flat(1.6+i*1,4.77,.5,.06,'var(--volt)',.09);
+ g+=`<g class="bld" data-id="cable">${rd}</g>`;
+ S.sort((a,b)=>a.k-b.k).forEach(s=>{
+  if(s.id.startsWith('_rack'))g+=s.g;
+  else if(s.id==='cable')return;
+  else g+=`<g class="bld" data-id="${s.id}" tabindex="-1">${s.g}</g>`;
+ });
+ // trees
+ [[-3.4,-.2],[13.3,-.2],[13,.3],[13.2,5.6],[6.7,.2],[-4.6,5.2]].forEach(([x,y])=>{const[a,b]=P(x,y,0);g+=`<rect x="${a-2}" y="${b-14}" width="4" height="14" fill="var(--board)"/><circle cx="${a}" cy="${b-22}" r="13" fill="var(--g3)"/><circle cx="${a-4}" cy="${b-26}" r="8" fill="var(--g1)"/>`});
+ // district labels
+ const L=(t,x,y,z)=>{const[a,b]=P(x,y,z);return `<text class="lbl" x="${a}" y="${b}" text-anchor="middle">${t}</text>`};
+ g+=L('PCSの町',2.4,6.9,0)+L('蓄電池の町',10.6,6.9,0)+L('系統の出口',-3.2,6.6,0);
+ // pins
+ const pinsAt={...Object.fromEntries(S.filter(s=>s.pin).map(s=>[s.id,s.pin])),...pinX};
+ B.forEach((b,i)=>{const p=pinsAt[b.id];if(!p)return;const[a,c]=P(...p);g+=`<g class="pin${seen.has(b.id)?' seen':''}" data-id="${b.id}" role="button" tabindex="0" aria-label="${i+1} ${b.name}"><line x1="${a}" y1="${c}" x2="${a}" y2="${c-16}" stroke="var(--ink)" stroke-width="2"/><circle cx="${a}" cy="${c-28}" r="13"/><text x="${a}" y="${c-28}">${i+1}</text></g>`});
+ g+=`<g id="flow"></g>`;
+ svg.innerHTML=g;
+ const bb=svg.getBBox();svg.setAttribute('viewBox',`${bb.x-10} ${bb.y-10} ${bb.width+20} ${bb.height+20}`);
+}
+draw();
+
+/* lists */
+function lists(){
+ document.getElementById('lists').innerHTML=Object.keys(D).map(k=>`<div class="dist"><h3><i style="background:${D[k].c}"></i>${D[k].name}</h3><ul class="list">${B.map((b,i)=>b.d!==k?'':`<li><button class="${seen.has(b.id)?'seen':''}" data-id="${b.id}"><b>${i+1}</b><span>${b.name}<small>${b.real}</small></span></button></li>`).join('')}</ul></div>`).join('');
+ document.getElementById('seenN').textContent=`${seen.size}/${B.length}`;
+}
+lists();
+
+/* sheet */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=-1;
+const IMG={tr:'img/tr.png',inv:'img/inv.png',meter:'img/meter.png',base:'img/base.png',cable:'img/base.png',gate:'img/gate.png',cool:'img/cool.png',fire:'img/fire.png',fence:'img/fence.png',mod:'img/mod.png',radio:'img/radio.png',fan:'img/fan.png',pv:'img/pv.png',bridge:'img/bridge.png',bc:'img/bc.png',tower:'img/tower.png',sig:'img/sig.png',panel:'img/panel.png',pole:['img/pole.png','img/pole2.png'],ems:[['img/ems2.png','テンサー・オナンバ型'],['img/ems.png','デジタルグリッド型']]};
+function open(id){
+ const i=idx[id];if(i==null)return;cur=i;const b=B[i];
+ $('shName').textContent=`${i+1}. ${b.name}`;$('shReal').textContent=b.real;$('shSay').textContent=b.say;
+ $('shSpec').innerHTML=b.spec.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
+ $('shHoanL').innerHTML=b.hoan.map(t=>`<li>${esc(t)}</li>`).join('');
+ $('shSrc').textContent='出典：'+b.src;
+ const im=[].concat(IMG[id]||[]);$('shFig').hidden=!im.length;$('shFig').replaceChildren(...im.map(u=>{const[src,cap]=[].concat(u),e=new Image();e.src=src;e.alt=cap?b.real+'（'+cap+'）':b.real;if(!cap)return e;const d=document.createElement('div');d.className='cap';const c=document.createElement('span');c.textContent=cap;d.append(e,c);return d}))
+ $('sheet').hidden=false;
+ svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===id));
+ if(!seen.has(id)){seen.add(id);save();lists();svg.querySelectorAll(`.pin[data-id="${id}"]`).forEach(e=>e.classList.add('seen'))}
+}
+const close=()=>{$('sheet').hidden=true;svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'))};
+$('shX').onclick=close;
+$('shPrev').onclick=()=>open(B[(cur-1+B.length)%B.length].id);
+$('shNext').onclick=()=>open(B[(cur+1)%B.length].id);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+svg.addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)open(t.dataset.id)});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.pin')){e.preventDefault();open(e.target.closest('.pin').dataset.id)}});
+$('lists').addEventListener('click',e=>{const t=e.target.closest('button[data-id]');if(t)open(t.dataset.id)});
+
+/* power flow */
+const route=[['pole',[-4.1,1.3,3.9],'1号柱（系統）'],['tr',[-3,3,1.2],'変圧器 97.4%'],['gate',[.2,4.9,.3],'連系の関所'],['inv',[3,2.8,.3],'DC/AC 98.5%'],['bridge',[5,3.5,.3],'直流の跳ね橋'],['cable',[7.6,4.8,.3],'直流の大通り'],['bc',[8.8,4.55,3.1],'DC/DC 99.5%'],['mod',[8.8,4.55,1.4],'電池 97%']];
+let anim=null,mode='';
+function flow(dir){
+ cancelAnimationFrame(anim);const fl=svg.querySelector('#flow');
+ if(mode===dir){mode='';fl.innerHTML='';setBtns();$('flowmsg').textContent='電気の粒が、どの建物を通るかが分かります。';return}
+ mode=dir;setBtns();
+ const r=dir==='c'?route:[...route].reverse();
+ const pts2=r.map(s=>P(...s[1]));
+ fl.innerHTML=`<polyline points="${pts(pts2)}" fill="none" stroke="var(--volt)" stroke-width="3" stroke-dasharray="6 6" opacity=".9"/>`+[0,1,2].map(i=>`<circle class="tok" r="7" fill="var(--volt)" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+ const segs=[];let tot=0;for(let i=1;i<pts2.length;i++){const l=Math.hypot(pts2[i][0]-pts2[i-1][0],pts2[i][1]-pts2[i-1][1]);segs.push(l);tot+=l}
+ const toks=[...fl.querySelectorAll('.tok')];const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let t0=null,last=-1;
+ const step=ts=>{
+  if(!t0)t0=ts;const T=7000;
+  toks.forEach((c,j)=>{let d=(((ts-t0)/T+j/3)%1)*tot,i=0;while(i<segs.length-1&&d>segs[i]){d-=segs[i];i++}
+   const f=Math.min(1,d/segs[i]),a=pts2[i],b=pts2[i+1];c.setAttribute('cx',a[0]+(b[0]-a[0])*f);c.setAttribute('cy',a[1]+(b[1]-a[1])*f);
+   if(j===0){const k=f>.5?i+1:i;if(k!==last){last=k;const s=r[k];const label=dir==='d'&&s[0]==='mod'?'電池 97%（放電）':s[2];$('flowmsg').innerHTML=`いま <b>${esc(label)}</b> を通過中。資料の往復効率（RTE）は <b>約92.6%</b>（低圧連系の例）。`;svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===s[0]))}}});
+  if(!reduce)anim=requestAnimationFrame(step);
+ };
+ anim=requestAnimationFrame(step);
+}
+function setBtns(){$('bCharge').setAttribute('aria-pressed',mode==='c');$('bDis').setAttribute('aria-pressed',mode==='d')}
+$('bCharge').onclick=()=>flow('c');$('bDis').onclick=()=>flow('d');
+
+/* 異常の町モード */
+const Q=[
+ {t:'雨の翌朝',title:'PCS 停止：絶縁抵抗の低下（漏れ電流）',msg:'夜からの雨のあと、PCSが停止。クラウドに「絶縁抵抗異常」と通知。',
+  q1:'まず、どの建物の記録を見に行く？',a1:[['tower','見張り塔（どの保護が動いたか）',1],['mod','電池マンション',0],['fan','換気塔',0],['ems','指令センター',0]],
+  f1:'見張り塔（PCSの保護機能）が絶縁監視・漏れ電流で止めています。まず「何が動いたか」を確かめます。',
+  q2:'原因が分からないまま、どうする？',a2:[['','すぐPCSを再起動して様子を見る',0],['','直流側を切り離し、絶縁抵抗を測って地絡の場所を探してから復帰',1],['','EMSに頼んで出力を下げてもらう',0]],
+  f2:'原因と安全を確かめてから復帰するのが保安の考え方です。直流は550〜1100V（750V超は安衛則で高圧扱い）。スイッチを切っても電池側に電圧が残るので、検電してから作業します。',src:'取扱説明書 p13、系統連系協議用技術資料 6'},
+ {t:'午後2時',title:'PCS 停止：系統の電圧低下（UVR）',msg:'近くで停電。PCSが停止した。1時間後に停電は直ったが、PCSは止まったまま。',
+  q1:'どの建物の動きだと考える？',a1:[['gate','連系の関所（UVR・単独運転検出）',1],['bc','町役場（DCDC）',0],['tower','見張り塔（漏電）',0],['tr','変圧器の門',0]],
+  f1:'系統の異常で門を閉めたのは連系の関所です。停電中にPCSが系統へ電気を送り続けないための大事な働きです。',
+  q2:'復電しても止まったまま。なぜ？どうする？',a2:[['','整定値を変えて、止まりにくくする',0],['','「自動復帰をマスク」の設定なので、系統が正常に戻ったことを確かめてから手動で復帰',1],['','電池のSOCを上げる',0]],
+  f2:'アプリで「系統異常による自動復帰をマスクする」が有効だと、手動復帰になります。整定値は電力会社の回答資料どおりで、勝手に変えません。現場ごとにどちらの設定かを記録しておきます。',src:'現地調整手順書 4.1・4.2'},
+ {t:'朝9時',title:'クラウドで「オフライン」',msg:'アグリゲーターから「指令が届いていない」と連絡。現地のPCSは待機のまま。',
+  q1:'まず、どこを見る？',a1:[['radio','通信局（PCSの通信の表示灯）',1],['ems','指令センター（ルーター・ゲートウェイ）',1],['mod','電池マンション',0],['gate','連系の関所',0]],
+  f1:'通信局と指令センター、どちらからでも正解です。光回線の機器 → ルーター（RTX840）→ ハブ → ゲートウェイの順に、電源と表示灯を見ます。ゲートウェイのLED1（緑）が点灯ならネットOK、点滅ならネットにつながっていない（ルーターや回線側）、消灯ならゲートウェイ自体を疑います。停電のあとなら、自動で立ち上がらなかった機器がないかも見ます。テンサー型の現場なら、指令センターは変圧器の中のEMS盤（EGC Lite・ハブ・UPS）です。',
+  q2:'通信が戻らない。保安の目で、まず確かめることは？',a2:[['','警報が担当者に届く経路も止まっていないか、現地の保護が単独で働いているか',1],['','アンテナを高い所に勝手に付け替える',0],['','PCSを止めて通信が戻るまで待つ',0]],
+  f2:'通信が警報を運んでいるなら、通信の復旧は保安に入ります（内規の警報伝達体制）。PCSは「通信中断で停止」する設定もできるので、どちらの設定かも確認します。テンサー型（EGC-001UNV）は、通信が切れるとPCSが出力を止め、戻れば自動で復帰します。',src:'系統連系協議用技術資料 6、内規（警報の伝達）、デジタルグリッド機器取扱説明書、EGC-001UNV仕様書'},
+ {t:'8月の午後',title:'出力が下がっている',msg:'猛暑日。指令は100kWなのに、PCSの出力が少しずつ下がっている。異常停止はしていない。',
+  q1:'どの建物があやしい？',a1:[['fan','換気塔（冷却ファン）',1],['gate','連系の関所',0],['meter','見張りメーター',0],['pole','1号柱',0]],
+  f1:'温度が上がると、PCSや電池は自分を守るために出力を下げます。換気塔（吸気・排気）と、電池の風の通り道をあわせて見ます。',
+  q2:'現地で何をする？',a2:[['','運転中のファンに手を入れて回り方を確かめる',0],['','吸排気口のふさがり・ほこり・草を確認し、温度を記録する',1],['','整定値を変える',0]],
+  f2:'運転中のファンに指や工具を入れるのは取扱説明書で禁止されています。外からふさがりや汚れを確かめ、温度と出力を記録して、続くならメーカーに相談します。ついでに通信機器の箱も見ます。SI-485MBのACアダプタは40℃まで、RTX840は50℃までなので、夏は電池より先に通信が止まることがあります。',src:'取扱説明書 p14・p18・p87'},
+ {t:'夜11時',title:'蓄電池：煙センサー作動',msg:'蓄電池の火災抑制システムから警報。現地の表示灯は故障を示している。',
+  q1:'どの建物の警報？',a1:[['fire','消防署（火災抑制システム）',1],['sig','信号機（表示灯）',0],['cool','風の通り道',0],['fence','町の柵',0]],
+  f1:'煙センサーとエアロゾルの火災抑制システムです。表示灯は結果を知らせているだけです。',
+  q2:'現地に着いたら、まずどうする？',a2:[['','扉やカバーを開けて中を確かめる',0],['','近づかず安全な距離から状況を見る。煙や火があれば119番、設置者に連絡',1],['','水をかけて冷やす',0]],
+  f2:'電池の火災は、開けると空気が入って燃え広がるおそれがあります。人の安全が最優先です。消防への連絡と、設置者・会社への報告、事故報告が必要かの判断へ進みます。',src:'取扱説明書 2.2.2・p18（練習用の例）'},
+ {t:'1月の朝',title:'大雪のあと：充電が進まない',msg:'一晩で50cmの雪。指令どおり充電しているはずなのに、電池に入る電力が小さい。PCSは止まっていない。',
+  q1:'どの建物があやしい？',a1:[['cool','風の通り道（蓄電池の吸排気）',1],['base','土台（基礎の高さ）',1],['gate','連系の関所',0],['meter','見張りメーター',0]],
+  f1:'どちらも正解です。電池は冷えると、自分を守るために充電を受け入れにくくなります。予熱スケジュールと蓄電池加熱機能の設定を確かめます。基礎の高さ300mmは積雪50cmまでの目安なので、それを超えると吸排気口が雪に埋まり、風が通らなくなります。',
+  q2:'現地で何をする？',a2:[['','吸排気口と扉の前の雪をよけ、機器に雪が入っていないか見る。柵の扉、柱と支線もあわせて見る',1],['','お湯をかけて雪を溶かす',0],['','充電を進めるため、加熱機能の設定をその場で変える',0]],
+  f2:'お湯は、すき間からの浸水や、あとで凍る原因になります。機器が雨や雪にさらされたら、専門技術者の評価が必要です（取扱説明書）。加熱機能の設定は、運用者・メーカーと決めた値になっているかを確かめるだけにします。冬は通信機器の箱も見ます。ゲートウェイとRTX840は0℃より下は使える温度の外です（PCSは−30℃、電池は−20℃まで）。',src:'取扱説明書 10.1.7・予熱スケジュール、設置に関する検討用資料（積雪と基礎の高さ）、デジタルグリッド機器取扱説明書、RTX840取扱説明書'},
+ {t:'8月の夕方',title:'雷雨のあと：PCS停止と通信オフライン',msg:'近くに落雷。雷雨のあと、クラウドで「オフライン」になり、最後の記録ではPCSが停止している。',
+  q1:'どの建物の記録・状態を見る？',a1:[['tower','見張り塔（どの保護が動いたか）',1],['tr','変圧器の門（ブレーカーのトリップ）',1],['mod','電池マンション',0],['fence','町の柵',0]],
+  f1:'どちらも正解です。PCSは交流・直流のサージを見張っていて、雷で止まることがあります。トランスのブレーカーBOXのMCCB1（系統側）とMCCB2（PCS側）が落ちていないかも見ます。電力会社側の停電なら、復電を待つだけのこともあります。',
+  q2:'現地でどうする？',a2:[['','雷が鳴っているうちに着いたので、すぐブレーカーを入れ直す',0],['','雷が遠ざかってから近づく。焦げ・におい・トリップ・表示を見て写真に残し、原因を確かめてから復帰',1],['','落ちたブレーカーを、入るまで何度も入れ直す',0]],
+  f2:'雷が鳴っている間は近づきません。ブレーカーが落ちたのは、何かを守った結果かもしれないので、原因を見ずに入れ直しません。通信機器の箱も見ます。ACアダプタやハブ、ルーターは雷に弱く、通信だけ止まっていることもあります。機器が壊れていたら、設置者・会社への報告と、事故報告が必要かの判断に進みます。',src:'取扱説明書 p13（保護機能）、トランス仕様書・展開接続図、SE220取扱説明書（雷のとき）'},
+ {t:'週明けの朝',title:'BCの表示灯がゆっくり点滅：電池の一部が見えない',msg:'アプリでは電池の容量がいつもより少なく見える。現地のBC（町役場）の表示灯がゆっくり点滅している。PCSは運転できている。',
+  q1:'どこがあやしい？',a1:[['bc','町役場（BCの表示灯）',1],['cable','直流の大通り（列と列をつなぐU型ケーブルのCOM）',1],['gate','連系の関所',0],['pole','1号柱',0]],
+  f1:'どちらも正解です。BCの表示灯は、点灯なら「蓄電池スタックとPCSの通信異常」、ゆっくり点滅なら「BATとBCの間の通信エラー」です。列と列の通信は、土台の中のU型ケーブル（COM_L／COM_R）を通っているので、そこも候補になります。',
+  q2:'現地でどうする？',a2:[['','運転したまま土台のカバーを外し、COMのコネクタを抜き差しする',0],['','表示灯とアプリの警報を記録し、運用者・メーカーに連絡。カバーを開けるなら、止める順番と検電の手順を決めてから',1],['','BCのレバーを何度も入れたり切ったりして、直るか試す',0]],
+  f2:'土台の中には、通信線と一緒に直流550〜1100Vの電力線も通っています（750Vを超える所は高圧扱い）。通信だけの不具合に見えても、運転中に手を入れません。カバーを外したら、戻すときはM5 4.5N·mで締めます。止める順番は、電源を入れる順番の逆を基本に、メーカーの手順に従います。',src:'SigenStack設置ガイド（インジケーター）、2列配置 低圧用U型ケーブルセット施工ガイド、現地調整手順書 2.1'},
+ {t:'台風の夜',title:'半日続く停電：止まった町で生きている所',msg:'台風で地域一帯が停電。半日たっても復電しない。クラウドは「オフライン」、PCSも止まっている。翌朝、明るくなってから現地へ。',
+  q1:'停電中でも、電気が残っている（さわると危ない）のはどこ？',a1:[['mod','電池マンション（電池そのもの）',1],['cable','直流の大通り（電池〜PCSのDCケーブル）',1],['bridge','直流の跳ね橋（PCSのDC端子）',1],['pole','1号柱（系統の線）',0]],
+  f1:'電池・DCケーブル・PCSのDC側は、系統が停電していても電気をためたままです（約217kWh・電池1台38.4V）。PCSは停電すると連系の関所で止まり、系統へは送りません（単独運転の防止）。1号柱の線も「停電中」なだけで、いつ復電するかわからないので、生きているものとして扱います。',
+  q2:'夕方に復電した。保安の目で、まず何をする？',a2:[['','復電したので、すぐ遠隔で充放電を再開してもらう',0],['','現地か遠隔で、連系の関所の復帰（自動か手動か）、指令センターの機器（ルーター・ゲートウェイ、テンサー型ならEMS盤のロガー）が立ち上がったか、電池のSOC・警報を順に確かめる',1],['','停電で電池が空になっているはずなので、満充電まで手で充電する',0]],
+  f2:'復電直後は系統が不安定なこともあるので、慌てて再開しません。「自動復帰をマスク」の設定なら手動復帰が必要です。通信機器は自動で立ち上がらないことがあります（テンサー型のロガーは停電の3分以内に自分で止まっています）。受電点のブレーカー（NV250-CV）は逆接続なので、トリップしていても電池側の端子に電気が来ていることがあります。最後に、クラウドに「オンライン」で戻ったかを確かめて、設置者に報告します。',src:'現地調整手順書 4.1・4.2、オナンバ 低圧Storage M&C 納入仕様書（停電時のシャットダウン）、デジタルグリッド機器取扱説明書、SigenStack ラベル、三菱 NV250-CV 商品仕様（逆接続）'},
+];
+let qOn=false,qi=0,qs=1,qDone={};try{qDone=JSON.parse(localStorage.getItem('sigenTownQ')||'{}')}catch(e){}
+const qSave=()=>{try{localStorage.setItem('sigenTownQ',JSON.stringify(qDone))}catch(e){}};
+function qHot(id){svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('hot',!!id&&e.dataset.id===id))}
+function qRender(){
+ const q=Q[qi];
+ $('qlist').innerHTML=Q.map((x,i)=>`<button role="tab" aria-selected="${i===qi}" class="${qDone[i]?'done':''}" data-q="${i}">${i+1}. ${esc(x.title.split('：')[0])}</button>`).join('');
+ $('qscore').textContent=`解決 ${Object.keys(qDone).length}/${Q.length}`;
+ $('qTime').textContent=q.t;$('qTitle').textContent='警報　'+q.title;$('qMsg').textContent=q.msg;
+ const opts=qs===1?q.a1:q.a2;
+ $('qQ').textContent=(qs===1?'問1　':'問2　')+(qs===1?q.q1:q.q2);
+ $('qOpts').innerHTML=opts.map((o,i)=>`<button data-o="${i}">${esc(o[1])}</button>`).join('');
+ $('qFb').hidden=true;
+ if(qs===1)qHot('');
+}
+function qAnswer(i){
+ const q=Q[qi],opts=qs===1?q.a1:q.a2,o=opts[i],btn=$('qOpts').children[i];
+ const fb=$('qFb');fb.hidden=false;
+ if(!o[2]){btn.classList.add('ng');fb.className='qfb ng';fb.innerHTML=`<b>ちがうかも</b>${esc(qs===1?'警報の内容から、どの働きが反応したかを考えてみよう。':'「原因を確かめる」「安全を確かめる」の順を思い出してみよう。')}`;return}
+ btn.classList.add('ok');fb.className='qfb';
+ if(qs===1){if(o[0])qHot(o[0]);else qHot(q.a1.find(a=>a[2])[0]);
+  fb.innerHTML=`<b>正解</b>${esc(q.f1)}<br><button class="chip" id="qNext2">問2へ</button>`;$('qNext2').onclick=()=>{qs=2;const k=svg.querySelector('.hot')?.dataset.id;qRender();qHot(k)};}
+ else{qDone[qi]=1;qSave();
+  fb.innerHTML=`<b>正解・解決</b>${esc(q.f2)}<br><small>出典：${esc(q.src)}</small><br><button class="chip" id="qNext">次の異常へ</button>`;$('qscore').textContent=`解決 ${Object.keys(qDone).length}/${Q.length}`;
+  $('qlist').children[qi].classList.add('done');$('qNext').onclick=()=>{qi=(qi+1)%Q.length;qs=1;qRender()};}
+}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button[data-o]');if(b&&!b.classList.contains('ok'))qAnswer(+b.dataset.o)});
+$('qlist').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b){qi=+b.dataset.q;qs=1;qRender()}});
+const setQuest=on=>{qOn=on;document.body.classList.toggle('alarmsky',qOn);
+ if(qOn){if(mode)flow(mode);close();qRender()}else qHot('')};
+svg.addEventListener('click',e=>{if(!qOn||qs!==1)return;const t=e.target.closest('[data-id]');if(!t)return;e.stopImmediatePropagation();const i=Q[qi].a1.findIndex(a=>a[0]===t.dataset.id);
+ if(i>=0)qAnswer(i);else{const fb=$('qFb');fb.hidden=false;fb.className='qfb ng';fb.innerHTML='<b>ちがうかも</b>その建物ではなさそう。警報の内容から考えてみよう。'}},true);
+
+/* app tabs */
+const townEl=document.querySelector('.town');
+const TABS=['town','list','quest','steps'];
+function tab(name,push){
+ if(!TABS.includes(name))name='town';
+ document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!==name);
+ document.querySelectorAll('.tabbar button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===name?'page':'false'));
+ const slot=document.querySelector(`.pane[data-pane="${name}"] .townslot`);if(slot&&townEl.parentNode!==slot)slot.append(townEl);
+ setQuest(name==='quest');
+ if(name!=='town'&&mode)flow(mode);
+ document.getElementById('main').scrollTop=0;
+ try{localStorage.setItem('sigenTownTab',name)}catch(e){}
+ if(push!==false&&location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+}
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)tab(b.dataset.tab)});
+let first=location.hash.slice(1);if(!TABS.includes(first)){try{first=localStorage.getItem('sigenTownTab')||'town'}catch(e){first='town'}}
+tab(first,false);
+window.addEventListener('hashchange',()=>tab(location.hash.slice(1),false));
+}
+</script>
+</body>
+</html>
