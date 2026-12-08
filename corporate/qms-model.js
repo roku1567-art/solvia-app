@@ -35,7 +35,10 @@ export function overduePlans(d,today=day()){const q=qmsOf(d);return q.plans.filt
 export function trainingsOf(d,personId){return qmsOf(d).trainings.filter(x=>(x.participants||[]).includes(personId)).sort((a,b)=>String(b.date).localeCompare(String(a.date)));}
 
 // ---- 4. 測定器（台帳の「測定器・保護具」の最終校正日・次回期限＋校正証明書） ----
-export function gaugeRows(d,today=day()){const q=qmsOf(d);return (d?.equipment||[]).map(e=>{const due=ymd(e.due),left=due?daysBetween(today,due):null;return {id:e.id,name:e.name||'機器名未入力',model:e.model||'',serial:e.serial||'',location:e.location||'',calibratedAt:ymd(e.lastCheck),due,left,level:left==null?'none':left<0?'red':left<=30?'yellow':'ok',cert:q.equipment[e.id]?.cert||null};});}
+// 次の校正の予定日：校正日の1年後（2/29 は 2/28 にする）
+export function plusOneYear(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));if(!m)return '';const y=+m[1]+1,mo=+m[2],dd=Math.min(+m[3],new Date(Date.UTC(y,mo,0)).getUTCDate());return `${y}-${m[2]}-${String(dd).padStart(2,'0')}`;}
+export function minusOneMonth(v){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));if(!m)return '';let y=+m[1],mo=+m[2]-1;if(mo<1){mo=12;y--;}const dd=Math.min(+m[3],new Date(Date.UTC(y,mo,0)).getUTCDate());return `${y}-${String(mo).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;}
+export function gaugeRows(d,today=day()){const q=qmsOf(d);return (d?.equipment||[]).map(e=>{const due=ymd(e.due)||plusOneYear(ymd(e.lastCheck)),left=due?daysBetween(today,due):null;return {id:e.id,name:e.name||'機器名未入力',model:e.model||'',serial:e.serial||'',location:e.location||'',purchaseDate:ymd(e.purchaseDate),procurement:e.procurement||'',certStorage:e.certStorage||'',certLocation:e.certLocation||'',dueAuto:!ymd(e.due)&&!!due,calibratedAt:ymd(e.lastCheck),due,left,level:left==null?'none':left<0?'red':today>=minusOneMonth(due)?'yellow':'ok',notifyFrom:due?minusOneMonth(due):'',cert:q.equipment[e.id]?.cert||null};});}
 export const gaugeExpired=(d,id,today=day())=>gaugeRows(d,today).find(g=>g.id===id)?.level==='red';
 
 // ---- 5. 不具合・苦情・事故 ----
