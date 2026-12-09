@@ -20,7 +20,7 @@
 --p1:light-dark(#e4e2dc,#3a3f41);--p2:light-dark(#cdcac2,#2c3133);--p3:light-dark(#b5b1a8,#222628);
 --w1:light-dark(#ffffff,#d9dee0);--w2:light-dark(#e3e6e8,#a9b1b5);--w3:light-dark(#c3c9cd,#7d878c);
 --d1:light-dark(#5b6470,#4a525c);--d2:light-dark(#434b55,#353c45);--d3:light-dark(#323840,#272c33);
---road:light-dark(#40454f,#2a2e35);--b1:light-dark(#9a7653,#4a3524);--b2:light-dark(#7a5a3c,#3b2a1c);--b3:light-dark(#5e4329,#2c1f14);--s1:light-dark(#f07a64,#ff8f7a);--s2:light-dark(#d4563f,#e0644f);--s3:light-dark(#b24330,#b84e3d);--volt:#ffc400;--safe:light-dark(#e2553f,#ff7a63);--teal:light-dark(#1f8a78,#4fd1b8);
+--cmd:light-dark(#0a7fb8,#4cc9ff);--road:light-dark(#40454f,#2a2e35);--b1:light-dark(#9a7653,#4a3524);--b2:light-dark(#7a5a3c,#3b2a1c);--b3:light-dark(#5e4329,#2c1f14);--s1:light-dark(#f07a64,#ff8f7a);--s2:light-dark(#d4563f,#e0644f);--s3:light-dark(#b24330,#b84e3d);--volt:#ffc400;--safe:light-dark(#e2553f,#ff7a63);--teal:light-dark(#1f8a78,#4fd1b8);
 --card:light-dark(#ffffff,#16241f);--line:light-dark(#d6ded3,#2b3c34);--glow:light-dark(#9fd3ff,#ffe27a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -397,6 +397,7 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
   <div class="bar" role="group" aria-label="電気の流れ">
     <button id="bCharge" aria-pressed="false">充電の流れを見る</button>
     <button id="bDis" aria-pressed="false">放電の流れを見る</button>
+    <button id="bCmd" aria-pressed="false">指令の流れを見る</button>
         <button id="bIn" aria-haspopup="dialog">設備の中に入る</button>
     <span class="flowmsg" id="flowmsg">電気の粒が、どの建物を通るかが分かります。</span>
   </div>
@@ -572,7 +573,8 @@ function draw(){
  B.forEach((b,i)=>{const p=pinsAt[b.id];if(!p)return;const[a,c]=P(...p);g+=`<g class="pin${seen.has(b.id)?' seen':''}" data-id="${b.id}" role="button" tabindex="0" aria-label="${i+1} ${b.name}"><line x1="${a}" y1="${c}" x2="${a}" y2="${c-16}" stroke="var(--ink)" stroke-width="2"/><circle cx="${a}" cy="${c-28}" r="13"/><text x="${a}" y="${c-28}">${i+1}</text></g>`});
  g+=`<g id="flow"></g>`;
  svg.innerHTML=g;
- const bb=svg.getBBox();svg.setAttribute('viewBox',`${bb.x-10} ${bb.y-10} ${bb.width+20} ${bb.height+20}`);
+ const fitVB=()=>{const bb=svg.getBBox();if(bb.width>0)svg.setAttribute('viewBox',`${bb.x-10} ${bb.y-10} ${bb.width+20} ${bb.height+20}`)};fitVB();
+ if(window.ResizeObserver){const vbObs=new ResizeObserver(()=>{const v=svg.viewBox.baseVal;if(!v||v.width<=20)fitVB()});vbObs.observe(svg)}
 }
 draw();
 
@@ -611,28 +613,29 @@ $('lists').addEventListener('click',e=>{const t=e.target.closest('button[data-id
 
 /* power flow */
 const route=[['pole',[-4.1,1.3,3.9],'1号柱（系統）'],['tr',[-3,3,1.2],'変圧器 97.4%'],['gate',[.2,4.9,.3],'連系の関所'],['inv',[3,2.8,.3],'DC/AC 98.5%'],['bridge',[5,3.5,.3],'直流の跳ね橋'],['cable',[7.6,4.8,.3],'直流の大通り'],['bc',[8.8,4.55,3.1],'DC/DC 99.5%'],['mod',[8.8,4.55,1.4],'電池 97%']];
+const cmdRoute=[['cloud',[-4.3,4.9,5.9],'クラウド（市場の指令）','市場の入札で決まった「何時に何kW充電・放電」の指令が、アグリゲーターのシステムから届く。'],['ems',[-4.3,4.9,1.6],'指令センター（現地EMS）','この1か所のEMSが指令を受け取り、PCSと電池の状態を見ながら動かす。'],['radio',[5.05,1,3.6],'通信局（PCSの通信端子）','EMSからの命令がPCSに入る入口。ここが切れると、PCSは指令を受け取れない。'],['inv',[3,2.8,1.2],'変換工場（PCS）','指令どおりの電力で、交流と直流を変換して充電・放電する。'],['bc',[8.85,4.25,2.5],'町役場（BC・電池の制御）','電池の残りや温度を見ながら、電池側の出し入れを調整する。状態は逆の道を通ってクラウドへ報告される。']];
 let anim=null,mode='';
 function flow(dir){
  cancelAnimationFrame(anim);const fl=svg.querySelector('#flow');
- if(mode===dir){mode='';fl.innerHTML='';setBtns();$('flowmsg').textContent='電気の粒が、どの建物を通るかが分かります。';return}
+ if(mode===dir){mode='';fl.innerHTML='';setBtns();svg.querySelectorAll('.bld.on').forEach(e=>e.classList.remove('on'));$('flowmsg').textContent='電気の粒が、どの建物を通るかが分かります。';return}
  mode=dir;setBtns();
- const r=dir==='c'?route:[...route].reverse();
+ const isC=dir==='i',r=isC?cmdRoute:dir==='c'?route:[...route].reverse(),col=isC?'var(--cmd)':'var(--volt)';
  const pts2=r.map(s=>P(...s[1]));
- fl.innerHTML=`<polyline points="${pts(pts2)}" fill="none" stroke="var(--volt)" stroke-width="3" stroke-dasharray="6 6" opacity=".9"/>`+[0,1,2].map(i=>`<circle class="tok" r="7" fill="var(--volt)" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
+ fl.innerHTML=`<polyline points="${pts(pts2)}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${isC?'2 7':'6 6'}" stroke-linecap="round" opacity=".95"/>`+(isC?`<g transform="translate(${pts2[0][0]},${pts2[0][1]})"><rect x="-38" y="-30" width="76" height="22" rx="11" fill="var(--card)" stroke="${col}" stroke-width="2"/><text x="0" y="-15" text-anchor="middle" class="lbl" style="font-size:12px">クラウド</text></g>`:'')+[0,1,2].map(i=>isC?`<rect class="tok" width="12" height="12" fill="${col}" stroke="var(--ink)" stroke-width="1.5"/>`:`<circle class="tok" r="7" fill="var(--volt)" stroke="var(--ink)" stroke-width="1.5"/>`).join('');
  const segs=[];let tot=0;for(let i=1;i<pts2.length;i++){const l=Math.hypot(pts2[i][0]-pts2[i-1][0],pts2[i][1]-pts2[i-1][1]);segs.push(l);tot+=l}
  const toks=[...fl.querySelectorAll('.tok')];const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  let t0=null,last=-1;
  const step=ts=>{
   if(!t0)t0=ts;const T=7000;
   toks.forEach((c,j)=>{let d=(((ts-t0)/T+j/3)%1)*tot,i=0;while(i<segs.length-1&&d>segs[i]){d-=segs[i];i++}
-   const f=Math.min(1,d/segs[i]),a=pts2[i],b=pts2[i+1];c.setAttribute('cx',a[0]+(b[0]-a[0])*f);c.setAttribute('cy',a[1]+(b[1]-a[1])*f);
-   if(j===0){const k=f>.5?i+1:i;if(k!==last){last=k;const s=r[k];const label=dir==='d'&&s[0]==='mod'?'電池 97%（放電）':s[2];$('flowmsg').innerHTML=`いま <b>${esc(label)}</b> を通過中。資料の往復効率（RTE）は <b>約92.6%</b>（低圧連系の例）。`;svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===s[0]))}}});
+   const f=Math.min(1,d/segs[i]),a=pts2[i],b=pts2[i+1],X=a[0]+(b[0]-a[0])*f,Y=a[1]+(b[1]-a[1])*f;if(isC)c.setAttribute('transform',`translate(${X},${Y}) rotate(45) translate(-6,-6)`);else{c.setAttribute('cx',X);c.setAttribute('cy',Y)}
+   if(j===0){const k=f>.5?i+1:i;if(k!==last){last=k;const s=r[k];if(isC){$('flowmsg').innerHTML=`<b style="color:var(--cmd)">指令</b>　いま <b>${esc(s[2])}</b>：${esc(s[3])}`;svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===s[0]));return}const label=dir==='d'&&s[0]==='mod'?'電池 97%（放電）':s[2];$('flowmsg').innerHTML=`いま <b>${esc(label)}</b> を通過中。資料の往復効率（RTE）は <b>約92.6%</b>（低圧連系の例）。`;svg.querySelectorAll('.bld').forEach(e=>e.classList.toggle('on',e.dataset.id===s[0]))}}});
   if(!reduce)anim=requestAnimationFrame(step);
  };
  anim=requestAnimationFrame(step);
 }
-function setBtns(){$('bCharge').setAttribute('aria-pressed',mode==='c');$('bDis').setAttribute('aria-pressed',mode==='d')}
-$('bCharge').onclick=()=>flow('c');$('bDis').onclick=()=>flow('d');
+function setBtns(){$('bCharge').setAttribute('aria-pressed',mode==='c');$('bDis').setAttribute('aria-pressed',mode==='d');$('bCmd').setAttribute('aria-pressed',mode==='i')}
+$('bCharge').onclick=()=>flow('c');$('bDis').onclick=()=>flow('d');$('bCmd').onclick=()=>flow('i');
 
 /* PCSの中の町 */
 const PIN=[
@@ -795,6 +798,11 @@ const Q=[
   f1:'電池・DCケーブル・PCSのDC側は、系統が停電していても電気をためたままです（約217kWh・電池1台38.4V）。PCSは停電すると連系の関所で止まり、系統へは送りません（単独運転の防止）。1号柱の線も「停電中」なだけで、いつ復電するかわからないので、生きているものとして扱います。',
   q2:'夕方に復電した。保安の目で、まず何をする？',a2:[['','復電したので、すぐ遠隔で充放電を再開してもらう',0],['','現地か遠隔で、連系の関所の復帰（自動か手動か）、指令センターの機器（ルーター・ゲートウェイ、テンサー型ならEMS盤のロガー）が立ち上がったか、電池のSOC・警報を順に確かめる',1],['','停電で電池が空になっているはずなので、満充電まで手で充電する',0]],
   f2:'復電直後は系統が不安定なこともあるので、慌てて再開しません。「自動復帰をマスク」の設定なら手動復帰が必要です。通信機器は自動で立ち上がらないことがあります（テンサー型のロガーは停電の3分以内に自分で止まっています）。受電点のブレーカー（NV250-CV）は逆接続なので、トリップしていても電池側の端子に電気が来ていることがあります。最後に、クラウドに「オンライン」で戻ったかを確かめて、設置者に報告します。',src:'現地調整手順書 4.1・4.2、オナンバ 低圧Storage M&C 納入仕様書（停電時のシャットダウン）、デジタルグリッド機器取扱説明書、SigenStack ラベル、三菱 NV250-CV 商品仕様（逆接続）'},
+ {t:'平日の昼',title:'監視画面がオフライン：PCSも止まっている？',msg:'練習シナリオ。監視画面で、この1か所だけ「オフライン」。最後の記録は2時間前で、そのときは運転中。警報はまだ届いていない。',
+  q1:'止まったかどうかを知るために、まずどこを見る？',a1:[['ems','指令センター（ルーター・ゲートウェイの電源とランプ）',1],['radio','通信局（PCSの通信端子）',1],['meter','見張りメーター（いま電気が流れているか）',1],['fire','消防署',0],['fence','町の柵',0]],
+  f1:'3つとも正解です。見る順番は、①通信の状態（EMS盤の機器とPCSの通信）、②運転の記録（最後に届いた時刻と、そのときの状態）、③警報（届いていないか、現地の表示灯）です。メーターで電気が流れていれば、PCSは動いていて、通信だけが切れています。',
+  q2:'どう判断する？',a2:[['','オフラインなので止まったと考えて、遠隔で再起動を頼む',0],['','通信→運転の記録→警報の順に見て、現地の表示灯や計器で確かめるまでは「止まった」と決めつけない。わかったことを運用者に早めに伝える',1],['','現地に着いたら、まずPCSの電源を入れ直す',0]],
+  f2:'「オフライン」は「見えていない」という意味で、「止まった」とは限りません。PCSが動いたまま通信だけ切れていることもあれば、「通信が切れたら出力を止める」設定のため止まっていることもあります（問3）。どちらの設定かも、記録と現地で確かめます。どちらでも、その1か所は市場の指令に応えられなくなるので、運用者への連絡は早めにします。実際の停止・復旧の手順、連絡先、再起動を判断する人は、保安規程と運用者・メーカーとの取り決めに従います。',src:'練習シナリオ（公開資料の仕組みをもとに作成。実際の操作手順ではありません）'},
 ];
 let qOn=false,qi=0,qs=1,qDone={};try{qDone=JSON.parse(localStorage.getItem('sigenTownQ')||'{}')}catch(e){}
 const qSave=()=>{try{localStorage.setItem('sigenTownQ',JSON.stringify(qDone))}catch(e){}};
