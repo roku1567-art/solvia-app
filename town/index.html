@@ -240,6 +240,16 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
 .alarmsky .town{background:linear-gradient(#f6d9d2,#f4f1ea)}
 @media(min-width:900px){.pane[data-pane=town]{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.pane[data-pane=town] .townslot{grid-row:span 2}}
 @media(orientation:landscape) and (max-height:500px){.band2{display:none}.town svg{max-height:70dvh}.tabbar button{min-height:48px;flex-direction:row;gap:8px}.tabbar button svg{width:24px;height:24px}}
+.howcard{margin-top:10px;background:var(--navy);border:3px solid #fff;box-shadow:0 0 0 2px #000;border-radius:10px;padding:0 12px;color:var(--txt)}
+.howcard summary{cursor:pointer;font-weight:700;font-size:16px;padding:12px 0;min-height:44px;box-sizing:border-box}
+.howcard p,.howcard dd,.howcard li{font-size:15px;line-height:1.6}
+.hc-lead{margin:0 0 8px}.hc-spec{margin:0 0 10px}.hc-spec div{padding:6px 0;border-top:1px solid rgb(255 255 255/.18)}.hc-spec dt{font-size:13px;color:var(--sub)}.hc-spec dd{margin:0}
+.hc-flow{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;counter-reset:f}
+.hc-flow li{display:grid;gap:2px;padding:8px 10px;border-radius:8px;background:rgb(255 255 255/.07);position:relative}
+.hc-flow li+li::before{content:"↓";position:absolute;top:-15px;left:50%;font-size:12px;color:var(--sub)}
+.hc-flow b{font-size:15px}.hc-flow span{font-size:14px;color:var(--sub)}
+.hc-note{margin:0 0 12px;color:var(--sub)}
+@media(min-width:900px){.pane[data-pane=town] .howcard{grid-column:2}}
 
 
 /* ---- one-screen layout (no page scroll) ---- */
@@ -378,6 +388,12 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
   <div class="viewbox"><div class="townslot" hidden><div class="town"><svg id="svg" role="img" aria-label="PCSの町と蓄電池の町のミニチュア"></svg></div>
   </div>
   <figure class="scene"><div class="sbox"><img src="img/scene.jpg" alt="雨の日の蓄電所。引込柱、変圧器、PCS、EMS盤、蓄電池4列がフェンスの中に並んでいる"><button class="hot" data-k="pole" style="left:3%;top:2%;width:7%;height:63%"><span>引込柱</span></button><button class="hot" data-k="tr" style="left:8%;top:39%;width:14%;height:25%"><span>変圧器</span></button><button class="hot" data-k="pcs" style="left:25.5%;top:40%;width:19%;height:25%"><span>PCS</span></button><button class="hot" data-k="ems" style="left:46.5%;top:42%;width:8%;height:21%"><span>EMS</span></button><button class="hot" data-k="bat" style="left:57%;top:33%;width:42%;height:30%"><span>蓄電池</span></button><figcaption>設備をタッチすると中に入れます（引込柱は説明）。</figcaption></div></figure></div>
+  <details class="howcard"><summary>この蓄電所のしくみ</summary>
+   <p class="hc-lead">低圧の系統用蓄電所です。県内に何十か所も置き、まとめて1つの大きな電池のように動かします。</p>
+   <dl class="hc-spec"><div><dt>1か所の大きさ</dt><dd>出力 約49.5kW／容量 約217kWh（低圧）</dd></div><div><dt>売り先</dt><dd>需給調整市場（一次・三次調整力、複合商品）と卸電力市場（スポット・時間前）</dd></div></dl>
+   <ol class="hc-flow"><li><b>アグリゲーター</b><span>市場に入札し、充電・放電の計画と指令を出す</span></li><li><b>クラウド</b><span>指令を各蓄電所へリアルタイムで送る</span></li><li><b>現地のEMS</b><span>この蓄電所のPCSと蓄電池を監視し、指令どおりに動かす</span></li><li><b>PCS・蓄電池</b><span>実際に充電・放電する</span></li></ol>
+   <p class="hc-note">現地のEMSが1か所ずつ制御するので、通信が切れても他の蓄電所に影響が広がりにくい作りです。逆に言うと、EMSやPCSが止まると、その1か所は指令に従えなくなります。異常の画面で止まり方と戻し方を見られます。</p>
+  </details>
   <div class="bar" role="group" aria-label="電気の流れ">
     <button id="bCharge" aria-pressed="false">充電の流れを見る</button>
     <button id="bDis" aria-pressed="false">放電の流れを見る</button>
