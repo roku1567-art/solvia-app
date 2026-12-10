@@ -29,7 +29,7 @@ const dataset=()=>mode==='work'?store.work:mode==='demo'?store.demo:mode==='lega
 const asOf=()=>mode==='plan'&&dataset()?dataset().asOf:day();
 const personName=id=>dataset()?.people.find(p=>p.id===id)?.name||'未配置';
 const siteName=r=>dataset()?.sites.find(s=>s.id===r.siteId)?.name||r.name||r.siteExternalId||'事業場未設定';
-const tone=s=>['期限切れ','未対応','否'].includes(s)?'red':['未着手','確認待ち','保留','準備中','要確認','未確認','経過観察'].includes(s)?'amber':['完了','使用可','承認済'].includes(s)?'':'gray';
+const tone=s=>['期限切れ','未対応','否'].includes(s)?'red':['未着手','確認待ち','回答待ち','社内承認待ち','保留','準備中','要確認','未確認','経過観察'].includes(s)?'amber':['完了','使用可','承認済'].includes(s)?'':'gray';
 const pill=(label,cls=tone(label))=>`<span class="pill ${cls}">${esc(label||'未入力')}</span>`;
 function toast(text){$('#toast').textContent=text;$('#toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').style.display='none',4500);}
 function modal(title,html){$('#dialog').classList.toggle('gm-dlg',['inspections','visit','record','route'].includes(document.body.dataset.page));$('#dialog-title').textContent=title;$('#dialog-body').innerHTML=`<div class="modal-body">${html}</div>`;if(!$('#dialog').open)$('#dialog').showModal();}
