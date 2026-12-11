@@ -123,3 +123,16 @@ body[data-page=home] #jst-clock{position:static;min-height:27px;padding:0;border
 .hq-lanes .ln-more{border:0;background:none;color:#cfe8df;font-size:.68rem;padding:2px;min-height:28px;text-align:right}
 /* やりとりの記録：日付の札を広げる */
 .ct .td-tok{min-width:46px;width:auto;padding:0 4px;font-size:.72rem;white-space:nowrap}
+/* 業者の比較 */
+.vd .vd-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.vd .vd-table{border-collapse:collapse;font-size:.74rem;min-width:100%}
+.vd .vd-table th,.vd .vd-table td{border:1px solid #2f6a63;padding:4px 5px;vertical-align:top;text-align:left;color:#e7f4ee}
+.vd .vd-table th[scope=row]{position:sticky;left:0;background:#0d3236;min-width:84px;max-width:96px;font-weight:600;z-index:1}
+.vd .vd-table th[scope=col]{background:#123f43;min-width:108px}
+.vd .vd-table th[scope=col] button{border:0;background:none;color:#fff;padding:0;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:40px;width:100%}
+.vd .vd-table td{min-width:108px;max-width:160px;word-break:break-all}
+.vd .vd-ok{background:#164b3a}.vd .vd-mid{background:#4a4220}.vd .vd-ng{background:#5a2424}.vd .vd-q{background:#2b3446}
+.vd .vd-v{font-size:.66rem;border-radius:3px;padding:0 4px;background:#2b3446;width:max-content}
+.vd .vd-第一候補{background:#1d7a55}.vd .vd-見送り{background:#6b2b2b}.vd .vd-条件つき{background:#6b5a1f}
+.vd-crit{display:grid;grid-template-columns:7.5em 3.6em minmax(0,1fr);gap:4px;align-items:center;font-size:.8rem}
+.vd-crit select,.vd-crit input{min-width:0}
