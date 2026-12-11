@@ -121,3 +121,5 @@ body[data-page=home] #jst-clock{position:static;min-height:27px;padding:0;border
 .hq-lanes .ln-row em{font-style:normal;color:#b3261e;font-weight:700}
 .hq-lanes .ln-empty{margin:0;color:#9fc3b9;font-size:.7rem}
 .hq-lanes .ln-more{border:0;background:none;color:#cfe8df;font-size:.68rem;padding:2px;min-height:28px;text-align:right}
+/* やりとりの記録：日付の札を広げる */
+.ct .td-tok{min-width:46px;width:auto;padding:0 4px;font-size:.72rem;white-space:nowrap}
