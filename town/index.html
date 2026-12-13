@@ -77,6 +77,10 @@ h2{font:900 24px/1.2 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 .hoan{margin:14px 0 0;background:color-mix(in srgb,var(--safe) 10%,var(--card));border-left:4px solid var(--safe);border-radius:10px;padding:10px 14px}
 .hoan h4{margin:0 0 4px;font-size:15px;color:var(--safe)}
 .hoan ul{margin:0;padding-left:1.2em;font-size:15px}
+.more{margin:12px 0 0;border-top:1px dashed var(--line);padding-top:6px}
+.more summary{cursor:pointer;font-size:14px;color:var(--mute);padding:6px 0;list-style-position:inside}
+.more[open] summary{margin-bottom:4px}
+.more .hoan{margin-top:10px}
 .src{font-size:13px;color:var(--mute);margin:12px 0 0}
 .nav{display:flex;gap:8px;margin-top:12px}
 .nav button{flex:1}
@@ -451,8 +455,11 @@ body{margin:0;background:var(--page);color:var(--txt);font:16px/1.6 -apple-syste
   <figure class="shimg" id="shFig" hidden></figure>
   <button class="chip" id="shIn" hidden style="width:100%;margin-bottom:10px">中に入る →</button>
   <p class="say" id="shSay"></p>
-  <table class="spec"><tbody id="shSpec"></tbody></table>
-  <div class="hoan" id="shHoan"><h4>保安の見どころ</h4><ul id="shHoanL"></ul></div>
+  <div id="shSpecW"><table class="spec"><tbody id="shSpec"></tbody></table>
+  <details class="more" id="shMoreA"><summary id="shMoreAS"></summary><table class="spec"><tbody id="shSpec2"></tbody></table></details></div>
+  <div id="shHoanW"><div class="hoan" id="shHoan"><h4>保安の見どころ</h4><ul id="shHoanL"></ul></div>
+  <details class="more" id="shMoreB"><summary id="shMoreBS"></summary><div class="hoan"><ul id="shHoanL2"></ul></div></details></div>
+
   <p class="src" id="shSrc"></p>
   <div class="nav"><button class="chip" id="shPrev">← 前の建物</button><button class="chip" id="shNext">次の建物 →</button></div>
 </div></div>
@@ -476,6 +483,9 @@ const D={
  pcs:{name:'PCSの町（Sigen PV 100M1-HYB-JP）',c:'var(--w3)'},
  bat:{name:'蓄電池の町（SigenStack）',c:'var(--teal)'}
 };
+/* 最初に出す仕様・見どころ（番号は spec・hoan の何番目か）。ほかは「くわしく」にたたむ */
+const TOP={pole:{s:[0,10,13],h:[0,6,9]},ems:{s:[7,1,2],h:[0,11,9]},tr:{s:[6,9,2],h:[0,1,5]},meter:{s:[5,7,6],h:[0,3,4]},
+ gate:{s:[0,1,12],h:[0,1,2]},inv:{s:[1,0,3]},bc:{s:[0,3,1]},mod:{s:[9,0,5]},base:{s:[2,5,3],h:[0,2,1]},cable:{s:[0,1,5]},fence:{s:[0,1,2],h:[0,1,2]}};
 const B=[
  {id:'pole',d:'grid',name:'1号柱（電力会社の系統）',real:'引込柱（NAポール DH-7・地上高5830mm）',say:'電力会社の低圧の配電線から、この町へ電気が入ってくる柱。充電のときはここから入り、放電のときはここへ出ていきます。',spec:[['連系','低圧（系統側は単相3線式の例）'],['ダウントランスまで','30m未満（できるだけ近く）'],['柱の周り','空地内に工作物を置かない'],['標準設計の例（大崎）','カラーEポール 7.0m（地上5.5m・根入れ1.5m・外径113.4mm）'],['架線','CVT100sq、径間10m、支線3条（30°）'],['NAポール DH-7（日本ネットワークサポート）','鋼管 φ127×2.3mm（STK500）、全長7000mm・地上高5830mm・根入れ1170mm、50kg、設計荷重1150N（117kgf）'],['仕上げ','溶融亜鉛めっき63μm以上。地際の上下300mmに外面防食の塗装'],['アース穴','上部と下部（地中側）に片面ずつ'],['配線','外部配線（電線は柱の外を通す）'],['柱に付ける箱','995×815×225mm・53kg、地上1.0m'],['受電点のブレーカー','三菱 NV250-CV 3P 225A（OC付の漏電遮断器＝漏電・過負荷・短絡を切る）'],['図面の指定','OC付ELCB、225AF/225AT、中感度 100/200/500mA切替、時延型、逆接続できる型'],['型番の読み方','末尾の「JIEN」＝時延形。付いていない物は高速形（0.1秒以内に切れる）'],['逆接続','AC240V以下だけ可。ここは210Vなので、蓄電池の行き帰りの電気を通してよい'],['本体','3極 105×165×92mm、端子はM8、前面に感度電流と動作時間の切換、テストボタン、漏電表示ボタン'],['太いケーブルの受け','河村電器 拡張バー CUR225（AC600V、150mm²まで（最大200）、一次M10・二次M8、絶縁バリア2個つき）'],['計算の結果','曲げ 2.35 ≦ 5.14kN·m、基礎安全率 3.55 ≧ 2.0、風速36m/sで合格']],hoan:['責任分界点が図面と現地で一致しているか','NAポール（鋼管）は地際がいちばんさびる。防食塗装（地際±300mm）のはがれ、めっきの白さび・赤さび','柱のアースが上下のアース穴に確実に付いているか','柱の傾き、根元の土のえぐれ（根入れ1.5mが前提）','支線3条の緩み・さび、アンカーの浮き。設計の荷重は支線が受けている','停電・復電のときのPCSの動き（自動復帰か手動復帰か）を知っておく','漏電ブレーカーの型番の末尾に「JIEN」があるか（高速形だと図面と違う）','感度電流と動作時間の切換が、決めた値になっているか（工場出荷のままにしない）','月次・年次でテストボタンを押して切れるか確認','逆接続で使っているので、どちらの端子にも電気が来ている。ブレーカーを切っても反対側が生きていることがある','CUR225は河村電器のブレーカー用（ZR223・NB223Eなど）。三菱に付けたときに銅バーが斜めになっていないか、ブレーカーのケースにひびがないか','端子の絶縁バリア・カバーが付いているか'],src:'配置図 Ver3.0（2026.08.08）、効率の検討資料、NAポール DH-7 仕様書（日本ネットワークサポート 03-60160）、引込柱 品種一覧表、三菱 NV250-CV 外形寸法図 LN806A570、NV250-CV JIEN 商品仕様、河村電器 CUR225 図面'},
  {id:'panel',d:'grid',name:'電気の帳場',real:'電灯動力盤・電力量計（動力・電灯）',say:'この町が使う電気と、出し入れした電気を数える帳場。PCSや照明、通信機器の電源もここから取ります。',spec:[['電力量計','動力・電灯の2つ'],['PCSの待機電力','停止中は系統から（4〜7W）'],['ゼロ出力のとき','電池から供給']],hoan:['盤内の端子の緩み・熱、絶縁抵抗','盤の前の点検スペース（前面1m以上が目安）'],src:'配置図 Ver3.0、効率の検討資料'},
@@ -593,8 +603,14 @@ const IMG={tr:'img/tr.png',inv:'img/inv.png',meter:'img/meter.png',base:'img/bas
 function open(id){
  const i=idx[id];if(i==null)return;cur=i;const b=B[i];
  $('shName').textContent=`${i+1}. ${b.name}`;$('shReal').textContent=b.real;$('shSay').textContent=b.say;
- $('shSpec').innerHTML=b.spec.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('');
- $('shHoanL').innerHTML=b.hoan.map(t=>`<li>${esc(t)}</li>`).join('');
+ const tp=TOP[b.id]||{},few=b.spec.length<=4&&b.hoan.length<=3;
+ const pick=(arr,ix)=>few?[arr,[]]:(ix=ix||[0,1,2].filter(i=>i<arr.length),[ix.map(i=>arr[i]),arr.filter((_,i)=>!ix.includes(i))]);
+ const [s1,s2]=pick(b.spec,tp.s),[h1,h2]=pick(b.hoan,tp.h);
+ const row=([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`;
+ $('shSpec').innerHTML=s1.map(row).join('');
+ $('shHoanL').innerHTML=h1.map(t=>`<li>${esc(t)}</li>`).join('');
+ $('shSpec2').innerHTML=s2.map(row).join('');$('shMoreA').hidden=!s2.length;$('shMoreA').open=false;$('shMoreAS').textContent=`くわしく（ほか ${s2.length}件）`;
+ $('shHoanL2').innerHTML=h2.map(t=>`<li>${esc(t)}</li>`).join('');$('shMoreB').hidden=!h2.length;$('shMoreB').open=false;$('shMoreBS').textContent=`くわしく（ほか ${h2.length}件）`;
  $('shSrc').textContent='出典：'+b.src;
  const im=[].concat(IMG[id]||[]);$('shFig').hidden=!im.length;$('shFig').replaceChildren(...im.map(u=>{const[src,cap]=[].concat(u),e=new Image();e.src=src;e.alt=cap?b.real+'（'+cap+'）':b.real;if(!cap)return e;const d=document.createElement('div');d.className='cap';const c=document.createElement('span');c.textContent=cap;d.append(e,c);return d}))
  $('shIn').hidden=!SET_OF[id];if(SET_OF[id])$('shIn').textContent=`${SETS[SET_OF[id]].tab}の中に入る →（部品の町）`;
@@ -877,8 +893,8 @@ shIn.querySelector('.sh-top').insertAdjacentHTML('afterend',`<div class="seg shs
 const body=document.createElement('div');body.className='shbody';
 const navEl=shIn.querySelector('.nav');
 ['shFig','shIn','shSay'].forEach(id=>{const e=$(id);e.dataset.s='a';body.append(e)});
-const spec=shIn.querySelector('.spec');spec.dataset.s='b';body.append(spec);
-['shHoan','shSrc'].forEach(id=>{const e=$(id);e.dataset.s='c';body.append(e)});
+const spec=$('shSpecW')||shIn.querySelector('.spec');spec.dataset.s='b';body.append(spec);
+[$('shHoanW')?'shHoanW':'shHoan','shSrc'].forEach(id=>{const e=$(id);e.dataset.s='c';body.append(e)});
 shIn.insertBefore(body,navEl);
 function sec(k){shIn.dataset.sec=k;shIn.querySelectorAll('.shseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.sec===k));body.scrollTop=0}
 shIn.querySelector('.shseg').addEventListener('click',e=>{const b=e.target.closest('button[data-sec]');if(b)sec(b.dataset.sec)});
