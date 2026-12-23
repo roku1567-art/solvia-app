@@ -18,7 +18,7 @@ function listPage(){
   const best=store.get('best',{});
   return `<h1>測定器を選ぶ</h1><p class="muted">メーカー取扱説明書をもとに、操作・注意事項・練習をまとめています。</p>
   <div class="grid">${DEVICES.map(d=>`<a class="card" href="#/${d.id}"><div class="kind">${esc(d.kind)}</div><div class="model">${esc(d.model)}</div><div class="kind">${esc(d.maker)}</div>
-  <div class="row" style="margin-top:8px">${d.manual?'<span class="b ok">取扱説明書あり</span>':'<span class="b no">取扱説明書 未入手</span>'}${best[d.id]!=null?`<span class="b ref">確認 ${best[d.id]}%</span>`:''}</div></a>`).join('')}</div>
+  <div class="row" style="margin-top:8px">${d.partial?'<span class="b own">仕様表のみ</span>':d.manual?'<span class="b ok">取扱説明書あり</span>':'<span class="b no">取扱説明書 未入手</span>'}${best[d.id]!=null?`<span class="b ref">確認 ${best[d.id]}%</span>`:''}</div></a>`).join('')}</div>
   <h2>全機器のまとめ確認</h2><p><a href="#/all/practice">4台まとめて理解度確認をする ›</a></p>`;
 }
 
